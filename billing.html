@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/billing.js"></script>
+</head>
+<body>
+
+  <!-- Top bar: school logo and name on the left, Log Out on the right -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- My JS adds an img inside this circle -->
+        <div id="school-logo" class="logo-circle"></div>
+        <span id="school-name" class="brand-name">Grace International School</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <a href="dashboard.html" id="tab-dashboard" class="tab">Dashboard</a>
+      <a href="teachers.html" id="tab-teachers" class="tab">Teachers</a>
+      <a href="qr.html" id="tab-qr" class="tab">QR Code</a>
+      <a href="setting.html" id="tab-settings" class="tab">Settings</a>
+      <a href="billing.html" id="tab-billing" class="tab active">Billing</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <h1 class="page-title">Billing</h1>
+    <p class="page-sub">Your plan, your payments and what is due next.</p>
+
+    <!-- Shown by my JS after a payment or plan change, or if something goes wrong -->
+    <div id="billing-message" class="message success hidden">
+      Your payment was received. Thank you.
+    </div>
+
+    <!-- Shown by my JS when the plan is overdue or the free month is ending -->
+    <div id="billing-notice" class="message error hidden">
+      Your payment is overdue. Please pay now to keep your school active.
+    </div>
+
+    <div class="stack">
+
+      <!-- Current plan -->
+      <section class="card">
+        <div class="row-between">
+          <h2 class="card-title">Current plan</h2>
+          <!-- Swap badge active, badge trial, badge overdue or badge suspended -->
+          <span id="billing-status" class="badge trial">Free month</span>
+        </div>
+
+        <div class="summary-grid" style="margin-top: 12px;">
+          <div class="summary-item">
+            <div class="summary-label">Plan</div>
+            <div id="current-plan-name" class="summary-value">Standard</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Price</div>
+            <div id="current-plan-price" class="summary-value">&#8358;15,000 per month</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Next payment due</div>
+            <div id="next-payment-date" class="summary-value">1 January 2027</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Teachers used</div>
+            <div id="teachers-used" class="summary-value">24 of 30</div>
+          </div>
+        </div>
+
+        <!-- Fills up as the school uses its teacher limit. My JS sets the width. -->
+        <div class="score-bar" style="margin-top: 16px;">
+          <div id="teachers-used-bar" class="score-fill" style="width: 80%;"></div>
+        </div>
+
+        <!-- Shown by my JS when the school is near or over its teacher limit -->
+        <div id="limit-warning" class="message info hidden" style="margin-top: 16px; margin-bottom: 0;">
+          You are close to your teacher limit. Choose a bigger plan below if you need more room.
+        </div>
+
+        <form id="pay-form" style="margin-top: 16px;">
+          <!-- Keeps each school's data separate -->
+          <input type="hidden" id="billing-school-id" name="school_id" value="">
+          <button type="submit" id="pay-now-btn" class="btn">Pay now</button>
+        </form>
+      </section>
+
+      <!-- Plans -->
+      <section>
+        <h2>Plans</h2>
+        <p class="muted">Your first month is free. After that you pay every month in naira.</p>
+
+        <div class="plan-grid">
+
+          <!-- Add the class "current" to the plan the school is on -->
+          <div id="plan-small" class="plan-card">
+            <span class="plan-name">Small</span>
+            <span class="plan-price">&#8358;8,000 <small>per month</small></span>
+            <span class="muted">Up to 10 teachers</span>
+            <button type="button" id="choose-small-btn" class="btn btn-outline">Choose Small</button>
+          </div>
+
+          <div id="plan-standard" class="plan-card current">
+            <span class="plan-name">Standard</span>
+            <span class="plan-price">&#8358;15,000 <small>per month</small></span>
+            <span class="muted">Up to 30 teachers</span>
+            <button type="button" id="choose-standard-btn" class="btn btn-outline" disabled>Your current plan</button>
+          </div>
+
+          <div id="plan-large" class="plan-card">
+            <span class="plan-name">Large</span>
+            <span class="plan-price">&#8358;25,000 <small>per month</small></span>
+            <span class="muted">Up to 60 teachers</span>
+            <button type="button" id="choose-large-btn" class="btn btn-outline">Choose Large</button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Payment history -->
+      <section>
+        <h2>Payment history</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Reference</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <!-- My JS will repeat these rows. The rows below are samples. -->
+            <tbody id="payment-history-body">
+              <tr>
+                <td>1 Dec 2026</td>
+                <td>Standard</td>
+                <td>&#8358;0</td>
+                <td>FREE-MONTH</td>
+                <td><span class="badge trial">Free month</span></td>
+              </tr>
+              <tr>
+                <td>1 Nov 2026</td>
+                <td>Standard</td>
+                <td>&#8358;15,000</td>
+                <td>PAY-20261101-0042</td>
+                <td><span class="badge active">Paid</span></td>
+              </tr>
+              <tr>
+                <td>1 Oct 2026</td>
+                <td>Small</td>
+                <td>&#8358;8,000</td>
+                <td>PAY-20261001-0017</td>
+                <td><span class="badge overdue">Failed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="payment-history-empty" class="muted center hidden" style="margin-top: 12px;">No payments yet.</p>
+      </section>
+
+    </div>
+
+  </main>
+
+</body>
+</html>

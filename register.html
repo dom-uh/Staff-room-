@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register your school - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/register.js"></script>
+</head>
+<body>
+
+  <main class="auth-wrap">
+    <div class="auth-card wide">
+
+      <!--  STEP 1: THE FORM  -->
+      <section id="register-form-section" >
+
+        <h1 class="auth-title">Register your school</h1>
+        <p class="auth-sub">Set up your school and create the principal account. Your first 14 days is free.</p>
+
+        <!-- Shown by my JS when something goes wrong -->
+        <div id="registerError" class="message error" hidden>
+          <!-- 
+          Something went wrong. Please check the form and try again.
+           -->
+        </div>
+
+        <form id="form">
+
+          <h3>About the school</h3>
+
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label for=" schoolName">School name</label>
+              <input type="text" id="schoolName" name="schoolName" autocomplete placeholder="Grace International School" required>
+              <span id="schoolNameErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="schoolState">State</label>
+                <select type="text" id="schoolState" name="schoolState" placeholder="Rivers" required>
+            <option value="">Select a state</option>
+            <option value="Abia">Abia</option>
+            <option value="Adamawa">Adamawa</option>
+            <option value="Akwa Ibom">Akwa Ibom</option>
+            <option value="Anambra">Anambra</option>
+            <option value="Bauchi">Bauchi</option>
+            <option value="Bayelsa">Bayelsa</option>
+            <option value="Benue">Benue</option>
+            <option value="Borno">Borno</option>
+            <option value="Cross River">Cross River</option>
+            <option value="Delta">Delta</option>
+            <option value="Ebonyi">Ebonyi</option>
+            <option value="Edo">Edo</option>
+            <option value="Ekiti">Ekiti</option>
+            <option value="Enugu">Enugu</option>
+            <option value="FCT">FCT (Abuja)</option>
+            <option value="Gombe">Gombe</option>
+            <option value="Imo">Imo</option>
+            <option value="Jigawa">Jigawa</option>
+            <option value="Kaduna">Kaduna</option>
+            <option value="Kano">Kano</option>
+            <option value="Katsina">Katsina</option>
+            <option value="Kebbi">Kebbi</option>
+            <option value="Kogi">Kogi</option>
+            <option value="Kwara">Kwara</option>
+            <option value="Lagos">Lagos</option>
+            <option value="Nasarawa">Nasarawa</option>
+            <option value="Niger">Niger</option>
+            <option value="Ogun">Ogun</option>
+            <option value="Ondo">Ondo</option>
+            <option value="Osun">Osun</option>
+            <option value="Oyo">Oyo</option>
+            <option value="Plateau">Plateau</option>
+            <option value="Rivers">Rivers</option>
+            <option value="Sokoto">Sokoto</option>
+            <option value="Taraba">Taraba</option>
+            <option value="Yobe">Yobe</option>
+            <option value="Zamfara">Zamfara</option>
+         </select>
+              <span id="schoolStateErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="schoolTown">Town or city</label>
+              <input type="text" id="schoolTown" name="schoolTown" placeholder="Port Harcourt" required>
+              <span id="schoolTownErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group full">
+              <label for="schoolAddress">School address</label>
+              <input type="text" id="schoolAddress" name="schoolAddress" placeholder="12 School Road, Rumuokoro">
+              <span id="schoolAddressErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="schoolType">Type of school</label>
+              <select type="text"  id="schoolType" name="schoolType" placeholder="Private">
+                <option value="">Select school type</option>
+                <option value="private">Private</option>
+                <option value="public">Public</option>
+              </select>
+              <span id="schoolTypeErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="schoolPlan">Plan</label>
+              <select type="text" id="schoolPlan" name="SchoolPlan" placeholder="Standard">
+                <option value="">Select a plan</option>
+                <option value="small">Small - up to 10 teachers</option>
+                <option value="standard">Standard - up to 30 teachers</option>
+                <option value="large">Large - up to 60 teachers</option>
+              </select>
+              <p class="hint">You can change your plan later. The first 14 days is free.</p>
+              <span id="schoolPlanErr" class="spanerr"></span>
+            </div>
+
+          </div>
+
+          <h3 style="margin-top: 8px;">Principal account</h3>
+
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label for="principalName">Principal's full name</label>
+              <input type="text" id="principalName" name="principalName" autocomplete="name" placeholder="Mrs Ngozi Okafor" required>
+              <span id="principalNameErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="principalEmail">Email</label>
+              <input type="email" id="principalEmail" name="principalEmail" autocomplete="email" placeholder="principal@school.com" required>
+              <span id="principalEmailErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="principalPhone">Phone number</label>
+              <input type="tel" id="principalPhone" name="principalPhone" autocomplete="tel" placeholder="0803 000 0000" required>
+              <span id="principalPhoneErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="principalPassword">Password</label>
+              <input type="password" id="principalPassword" name="principalPassword" autocomplete="new-password" placeholder="At least 8 characters" required>
+              <span id="principalPasswordErr" class="spanerr"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="passwordConfirm">Confirm password</label>
+              <input type="password" id="passwordConfirm" name="passwordConfirm" autocomplete="new-password" placeholder="Type it again" required>
+              <span id="passwordConfirmErr" class="spanerr"></span>
+            </div>
+
+          </div>
+
+          <button type="submit" id="submit-Btn" class="btn btn-block">Create my school</button>
+        </form>
+
+        <div class="auth-links">
+          <p>Already registered? <a href="login.html" id="loginHtmlLink">Log in</a></p>
+        </div>
+
+      </section>
+
+       <!-- STEP 2: SUCCESS (my JS removes "hidden" after the school is created) -->
+      <section id="register-success-section" class="hidden">
+
+        <h1 class="auth-title">Your school is ready</h1>
+        <p class="auth-sub">
+          <span id="success-school-name"></span> has been registered.
+          Share the school code below with your teachers so they can sign up.
+        </p>
+
+        <div class="code-display">
+          <div class="muted small">Your school code</div>
+          <!-- Sample code. My JS replaces this text. -->
+          <div id="new-school-code" class="code-value"></div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 16px; justify-content: center;">
+          <button type="button" id="copy-school-code-btn" class="btn btn-outline">Copy code</button>
+        </div>
+
+        <div id="copy-code-message" class="message success hidden" style="margin-top: 16px;">
+          Code copied.
+        </div>
+
+        <p class="muted small center" style="margin-top: 16px;">
+          Keep this code safe. You can find it again on the Teachers page.
+        </p>
+
+        <a href="dashboard.html" id="go-to-dashboard-btn" class="btn btn-block" style="margin-top: 8px;">Go to my dashboard</a>
+
+      </section>
+
+    </div>
+  </main>
+
+</body>
+</html>

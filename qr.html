@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/qr.js"></script>
+</head>
+<body>
+
+  <!-- Top bar: school logo and name on the left, Log Out on the right -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- My JS adds an img inside this circle -->
+        <div id="school-logo" class="logo-circle"></div>
+        <span id="school-name" class="brand-name">Grace International School</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <a href="dashboard.html" id="tab-dashboard" class="tab">Dashboard</a>
+      <a href="teachers.html" id="tab-teachers" class="tab">Teachers</a>
+      <a href="qr.html" id="tab-qr" class="tab active">QR Code</a>
+      <a href="setting.html" id="tab-settings" class="tab">Settings</a>
+      <a href="billing.html" id="tab-billing" class="tab">Billing</a>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width: 560px;">
+
+    <div class="no-print">
+      <h1 class="page-title">School QR code</h1>
+      <p class="page-sub">Print this and keep it in the principal's office. Teachers scan it when they check in.</p>
+    </div>
+
+    <!-- Shown by my JS after a new code is made or if something goes wrong -->
+    <div id="qr-message" class="message success hidden no-print">
+      A new QR code has been made. Please print it and remove the old one.
+    </div>
+
+    <div class="stack">
+
+      <!-- The QR code. This card is what gets printed. -->
+      <section class="card center">
+        <h2 id="qr-school-name">Grace International School</h2>
+        <p class="muted">Scan to check in</p>
+
+        <!-- My JS draws the QR code in here (an img or canvas) -->
+        <div id="qr-code-box" class="qr-box"></div>
+
+        <p class="muted small" style="margin-bottom: 0;">
+          School code: <strong id="qr-school-code">GRACE-4821</strong>
+        </p>
+        <p class="muted small" style="margin-bottom: 0;">
+          Made on <span id="qr-created-date">1 December 2026</span>
+        </p>
+      </section>
+
+      <!-- Buttons (not printed) -->
+      <section class="card no-print">
+        <h2 class="card-title">Print or replace</h2>
+        <p class="card-sub">If the code has been copied or shared by mistake, make a new one. The old code stops working straight away.</p>
+
+        <!-- Keeps each school's data separate -->
+        <input type="hidden" id="qr-school-id" name="school_id" value="">
+
+        <div class="btn-row">
+          <button type="button" id="print-qr-btn" class="btn">Print QR code</button>
+          <button type="button" id="generate-qr-btn" class="btn btn-outline">Generate new code</button>
+        </div>
+
+        <!-- Sure-check box. My JS removes "hidden" when Generate new code is tapped. -->
+        <div id="generate-confirm-box" class="message error hidden" style="margin-top: 16px; margin-bottom: 0;">
+          <p>Make a new QR code? The one on your wall will stop working.</p>
+          <div class="btn-row">
+            <button type="button" id="confirm-generate-btn" class="btn btn-danger btn-small">Yes, make a new one</button>
+            <button type="button" id="cancel-generate-btn" class="btn btn-outline btn-small">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+</body>
+</html>

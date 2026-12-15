@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teachers - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/teachers.js"></script>
+</head>
+<body>
+
+  <!-- Top bar: school logo and name on the left, Log Out on the right -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- My JS adds an img inside this circle -->
+        <div id="school-logo" class="logo-circle"></div>
+        <span id="school-name" class="brand-name">Grace International School</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <a href="dashboard.html" id="tab-dashboard" class="tab">Dashboard</a>
+      <a href="teachers.html" id="tab-teachers" class="tab active">Teachers</a>
+      <a href="qr.html" id="tab-qr" class="tab">QR Code</a>
+      <a href="setting.html" id="tab-settings" class="tab">Settings</a>
+      <a href="billing.html" id="tab-billing" class="tab">Billing</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <h1 class="page-title">Teachers</h1>
+    <p class="page-sub">Invite teachers, approve new sign-ups and see who has joined.</p>
+
+    <!-- Shown by my JS after an action (approve, reject, invite) -->
+    <div id="teachers-message" class="message success hidden">
+      Invite sent.
+    </div>
+
+    <div class="stack">
+
+      <!-- School code -->
+      <section class="card">
+        <h2 class="card-title">Your school code</h2>
+        <p class="card-sub">Teachers need this code to sign up. Share it only with your teachers.</p>
+
+        <div class="code-box">
+          <!-- Sample code. My JS replaces this text. -->
+          <span id="school-code" class="code-value">GRACE-4821</span>
+          <button type="button" id="copy-school-code-btn" class="btn btn-outline">Copy code</button>
+        </div>
+
+        <div id="copy-code-message" class="message success hidden" style="margin-top: 12px; margin-bottom: 0;">
+          Code copied.
+        </div>
+      </section>
+
+      <!-- Invite box -->
+      <section class="card">
+        <h2 class="card-title">Invite a teacher</h2>
+        <p class="card-sub">Enter an email or phone number. The teacher fills in their own details.</p>
+
+        <form id="invite-form" novalidate>
+          <!-- Keeps each school's data separate -->
+          <input type="hidden" id="invite-school-id" name="school_id" value="">
+
+          <div class="invite-box">
+            <input type="text" id="invite-contact" name="contact" placeholder="Email or phone number" aria-label="Email or phone number">
+            <button type="submit" id="invite-btn" class="btn">Send invite</button>
+          </div>
+        </form>
+
+        <!-- Shown by my JS when the invite fails -->
+        <div id="invite-error" class="message error hidden" style="margin-top: 12px; margin-bottom: 0;">
+          Please enter a valid email or phone number.
+        </div>
+      </section>
+
+      <!-- Waiting for approval -->
+      <section class="card">
+        <div class="row-between">
+          <h2 class="card-title">Waiting for approval</h2>
+          <span id="pending-count" class="badge invited">2 waiting</span>
+        </div>
+        <p class="card-sub">These teachers have signed up. They can only check in after you approve them.</p>
+
+        <!-- My JS will repeat one <li class="pending-row"> for every waiting teacher. The two below are samples. -->
+        <ul id="pending-list" class="pending-list">
+
+          <li class="pending-row">
+            <div class="photo-circle"></div>
+            <div class="teacher-info">
+              <div class="teacher-name">Miss Funke Adeyemi</div>
+              <div class="teacher-meta">Biology, Chemistry</div>
+              <div class="teacher-meta">0803 111 2222</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-small">Approve</button>
+              <button type="button" class="btn btn-danger btn-small">Reject</button>
+            </div>
+          </li>
+
+          <li class="pending-row">
+            <div class="photo-circle"></div>
+            <div class="teacher-info">
+              <div class="teacher-name">Mr Emeka Nwosu</div>
+              <div class="teacher-meta">Economics</div>
+              <div class="teacher-meta">emeka@example.com</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-small">Approve</button>
+              <button type="button" class="btn btn-danger btn-small">Reject</button>
+            </div>
+          </li>
+
+        </ul>
+
+        <!-- Shown by my JS when nobody is waiting -->
+        <p id="pending-empty" class="muted center hidden">No one is waiting for approval.</p>
+      </section>
+
+      <!-- All teachers -->
+      <section>
+        <h2>All teachers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Subjects</th>
+                <th>Email or phone</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <!-- My JS will repeat these rows. The rows below are samples. -->
+            <tbody id="teachers-table-body">
+              <tr>
+                <td>Mrs Ada Obi</td>
+                <td>English, Literature</td>
+                <td>ada@example.com</td>
+                <td><span class="badge joined">Joined</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="btn btn-danger btn-small">Remove</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>Mr Chidi Eze</td>
+                <td>Mathematics, Physics</td>
+                <td>0803 000 0000</td>
+                <td><span class="badge joined">Joined</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="btn btn-danger btn-small">Remove</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>-</td>
+                <td>-</td>
+                <td>john@example.com</td>
+                <td><span class="badge invited">Invited</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="btn btn-outline btn-small">Resend invite</button>
+                    <button type="button" class="btn btn-danger btn-small">Cancel</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="teachers-empty" class="muted center hidden" style="margin-top: 12px;">No teachers yet. Invite your first teacher above.</p>
+      </section>
+
+    </div>
+
+  </main>
+
+</body>
+</html>

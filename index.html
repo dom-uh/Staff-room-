@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+
+  <main class="auth-wrap">
+    <div class="auth-card">
+
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Log in to your school attendance account.</p>
+
+      <!-- Shown by my JS when the login fails. Remove "hidden" to show it. -->
+      <div id="loginerror" class="message error hidden">
+        Wrong email, phone number or password. Please try again.
+      </div>
+
+      <!-- Shown by my JS for things like "Your school is suspended" or "Waiting for approval". -->
+      <div id="login-info" class="message info hidden">
+        Your account is waiting for the principal to approve it.
+      </div>
+
+      <form id="login-form" novalidate>
+
+        <div class="form-group">
+          <label for="loginiidentifier">Email or phone number</label>
+          <input type="text" id="loginidentifier" name="identifier" autocomplete="username" placeholder="you@example.com or 0803 000 0000" required>
+        </div>
+
+        <div class="form-group">
+          <label for="loginpassword">Password</label>
+          <input type="password" id="loginpassword" name="password" autocomplete="current-password" placeholder="Your password" required>
+          <div class="row-between" style="margin-top: 8px;">
+            <button type="button" id="toggle-password-btn" class="btn btn-outline btn-small">Show password</button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-block">Log in</button>
+
+      </form>
+
+      <div class="auth-links">
+        <p>New school? <a href="register.html" id="link-register-school">Register your school</a></p>
+        <p>New teacher? <a href="teacher-signup.html" id="link-teacher-signup">Join your school</a></p>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

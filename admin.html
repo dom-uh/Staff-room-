@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All schools - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body>
+
+  <!-- Top bar for the super admin. No school tabs here. -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div id="admin-logo" class="logo-circle"></div>
+        <span class="brand-name">School Attendance (Super Admin)</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h1 class="page-title">All schools</h1>
+    <p class="page-sub">See every school, their plan and payment, and switch them on or off.</p>
+
+    <!-- Shown by my JS after activating or suspending, or if something goes wrong -->
+    <div id="admin-message" class="message success hidden">
+      Grace International School has been suspended.
+    </div>
+
+    <!-- Summary counts -->
+    <section class="stats">
+      <div class="stat">
+        <span id="count-schools" class="stat-number">42</span>
+        <span class="stat-label">Total schools</span>
+      </div>
+      <div class="stat">
+        <span id="count-active" class="stat-number">35</span>
+        <span class="stat-label">Active</span>
+      </div>
+      <div class="stat">
+        <span id="count-overdue" class="stat-number">4</span>
+        <span class="stat-label">Overdue</span>
+      </div>
+      <div class="stat">
+        <span id="count-suspended" class="stat-number">3</span>
+        <span class="stat-label">Suspended</span>
+      </div>
+    </section>
+
+    <!-- Search and filters -->
+    <section class="toolbar">
+      <input type="search" id="school-search" placeholder="Search by school name or code" aria-label="Search schools">
+
+      <select id="status-filter" aria-label="Filter by status">
+        <option value="all">All statuses</option>
+        <option value="active">Active</option>
+        <option value="trial">Free month</option>
+        <option value="overdue">Overdue</option>
+        <option value="suspended">Suspended</option>
+      </select>
+
+      <select id="plan-filter" aria-label="Filter by plan">
+        <option value="all">All plans</option>
+        <option value="small">Small</option>
+        <option value="standard">Standard</option>
+        <option value="large">Large</option>
+      </select>
+    </section>
+
+    <!-- Sure-check box for suspending. My JS removes "hidden" when a Suspend button is tapped. -->
+    <div id="suspend-confirm-box" class="message error hidden">
+      <p>Suspend <strong id="suspend-school-name">Grace International School</strong>? Its principal and teachers will not be able to use the app.</p>
+      <div class="btn-row">
+        <button type="button" id="confirm-suspend-btn" class="btn btn-danger btn-small">Yes, suspend</button>
+        <button type="button" id="cancel-suspend-btn" class="btn btn-outline btn-small">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Schools table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>School</th>
+            <th>Code</th>
+            <th>Plan</th>
+            <th>Teachers</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- My JS will repeat these rows (give each row the school id). The rows below are samples. -->
+        <tbody id="schools-table-body">
+
+          <tr>
+            <td>Grace International School</td>
+            <td>GRACE-4821</td>
+            <td>Standard</td>
+            <td>24 of 30</td>
+            <td><span class="badge active">Paid</span></td>
+            <td><span class="badge active">Active</span></td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="btn btn-outline btn-small" disabled>Activate</button>
+                <button type="button" class="btn btn-danger btn-small">Suspend</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>Bright Future Academy</td>
+            <td>BRIGHT-1093</td>
+            <td>Small</td>
+            <td>6 of 10</td>
+            <td><span class="badge trial">Free month</span></td>
+            <td><span class="badge trial">Free month</span></td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="btn btn-outline btn-small" disabled>Activate</button>
+                <button type="button" class="btn btn-danger btn-small">Suspend</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>Unity Comprehensive College</td>
+            <td>UNITY-7350</td>
+            <td>Large</td>
+            <td>48 of 60</td>
+            <td><span class="badge overdue">Overdue</span></td>
+            <td><span class="badge overdue">Overdue</span></td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="btn btn-outline btn-small" disabled>Activate</button>
+                <button type="button" class="btn btn-danger btn-small">Suspend</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>Hillcrest Primary School</td>
+            <td>HILL-2268</td>
+            <td>Small</td>
+            <td>9 of 10</td>
+            <td><span class="badge overdue">Overdue</span></td>
+            <td><span class="badge suspended">Suspended</span></td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="btn btn-small">Activate</button>
+                <button type="button" class="btn btn-danger btn-small" disabled>Suspend</button>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Shown by my JS when the search or filters find nothing -->
+    <p id="schools-empty" class="muted center hidden" style="margin-top: 12px;">No schools found.</p>
+
+  </main>
+
+</body>
+</html>

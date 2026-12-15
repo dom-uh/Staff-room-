@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/setting.js"></script>
+</head>
+<body>
+
+  <!-- Top bar: school logo and name on the left, Log Out on the right -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- My JS adds an img inside this circle -->
+        <div id="school-logo" class="logo-circle"></div>
+        <span id="school-name" class="brand-name">Grace International School</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <a href="dashboard.html" id="tab-dashboard" class="tab">Dashboard</a>
+      <a href="teachers.html" id="tab-teachers" class="tab">Teachers</a>
+      <a href="qr.html" id="tab-qr" class="tab">QR Code</a>
+      <a href="setting.html" id="tab-settings" class="tab active">Settings</a>
+      <a href="billing.html" id="tab-billing" class="tab">Billing</a>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width: 760px;">
+
+    <h1 class="page-title">Settings</h1>
+    <p class="page-sub">These settings are only for your school.</p>
+
+    <!-- Shown by my JS after saving or if something goes wrong -->
+    <div id="settings-message" class="message success hidden">
+      Your settings have been saved.
+    </div>
+
+    <form id="settings-form" novalidate>
+
+      <!-- Keeps each school's data separate -->
+      <input type="hidden" id="settings-school-id" name="school_id" value="">
+
+      <div class="stack">
+
+        <!-- Start time and lateness -->
+        <section class="card">
+          <h2 class="card-title">School start time</h2>
+          <p class="card-sub">Teachers who check in after the grace period are marked late.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="start-time">School starts at</label>
+              <input type="time" id="start-time" name="start_time" value="08:00">
+            </div>
+
+            <div class="form-group">
+              <label for="grace-minutes">Grace period (minutes)</label>
+              <input type="number" id="grace-minutes" name="grace_minutes" min="0" max="120" value="10">
+              <p class="hint">Teachers can arrive this many minutes after the start time and still be on time.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Check-in window -->
+        <section class="card">
+          <h2 class="card-title">Morning check-in window</h2>
+          <p class="card-sub">Check-in is only open between these times. This stops teachers using a photo of the QR code later.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="window-open-time">Check-in opens at</label>
+              <input type="time" id="window-open-time" name="window_open_time" value="06:30">
+            </div>
+
+            <div class="form-group">
+              <label for="window-close-time">Check-in closes at</label>
+              <input type="time" id="window-close-time" name="window_close_time" value="09:00">
+            </div>
+          </div>
+        </section>
+
+        <!-- Points and ratings -->
+        <section class="card">
+          <h2 class="card-title">Scores and ratings</h2>
+          <p class="card-sub">On time is full points and absent is zero. You choose the points for late and the levels for each rating.</p>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="late-points">Points for a late check-in (out of 100)</label>
+              <input type="number" id="late-points" name="late_points" min="0" max="100" value="50">
+              <p class="hint">For example, 50 means a late day counts as half a day.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="good-level">Good rating starts at (%)</label>
+              <input type="number" id="good-level" name="good_level" min="0" max="100" value="80">
+            </div>
+
+            <div class="form-group">
+              <label for="fair-level">Fair rating starts at (%)</label>
+              <input type="number" id="fair-level" name="fair_level" min="0" max="100" value="50">
+            </div>
+          </div>
+
+          <p class="hint">Anything below the Fair level is rated Poor.</p>
+
+          <!-- Shown by my JS when Fair is higher than Good -->
+          <div id="rating-error" class="message error hidden" style="margin-top: 12px; margin-bottom: 0;">
+            The Fair level must be lower than the Good level.
+          </div>
+        </section>
+
+        <!-- Location -->
+        <section class="card">
+          <h2 class="card-title">School location</h2>
+          <p class="card-sub">Teachers inside this area can check in without scanning the QR code.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="school-latitude">Latitude</label>
+              <input type="number" id="school-latitude" name="latitude" step="any" placeholder="4.8156">
+            </div>
+
+            <div class="form-group">
+              <label for="school-longitude">Longitude</label>
+              <input type="number" id="school-longitude" name="longitude" step="any" placeholder="7.0498">
+            </div>
+
+            <div class="form-group full">
+              <label for="allowed-distance">Allowed distance (metres)</label>
+              <input type="number" id="allowed-distance" name="allowed_distance" min="10" max="5000" value="100">
+              <p class="hint">How far from the school a teacher can be and still check in by location.</p>
+            </div>
+          </div>
+
+          <!-- Optional: my JS can fill the latitude and longitude from this device. Delete it if not needed. -->
+          <button type="button" id="use-my-location-btn" class="btn btn-outline btn-small">Use my current location</button>
+
+          <div id="location-message" class="message info hidden" style="margin-top: 12px; margin-bottom: 0;">
+            Location filled in from this device.
+          </div>
+        </section>
+
+        <!-- Look -->
+        <section class="card">
+          <h2 class="card-title">School look</h2>
+          <p class="card-sub">Your logo and main colour show on every page your teachers see.</p>
+
+          <div class="form-group">
+            <label for="logo-file">School logo</label>
+            <div class="row" style="margin-bottom: 8px;">
+              <!-- My JS adds an img inside this circle -->
+              <div id="logo-preview" class="logo-circle large"></div>
+            </div>
+            <input type="file" id="logo-file" name="logo" accept="image/*">
+            <p class="hint">A square picture works best.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="main-colour">Main colour</label>
+            <div class="row">
+              <input type="color" id="main-colour" name="main_colour" value="#2d6a4f">
+              <span id="main-colour-value" class="muted">#2d6a4f</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="btn-row">
+          <button type="submit" id="save-settings-btn" class="btn">Save settings</button>
+        </div>
+
+      </div>
+
+    </form>
+
+  </main>
+
+</body>
+</html>

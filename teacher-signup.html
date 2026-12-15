@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher sign up - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/teacher-signup.js"></script>
+</head>
+<body>
+
+  <main class="auth-wrap">
+    <div class="auth-card wide">
+
+      <!-- ========== STEP 1: THE FORM ========== -->
+      <section id="signup-form-section">
+
+        <h1 class="auth-title">Join your school</h1>
+        <p class="auth-sub">Enter the school code from your principal, then fill in your own details.</p>
+
+        <!-- Shown by my JS when something goes wrong -->
+        <div id="signupError" class="message error hidden">
+          Something went wrong. Please check the form and try again.
+        </div>
+
+        <form id="teacher-signup-form" novalidate>
+
+          <!-- My JS fills this with the school id after the school code is checked -->
+          <input type="hidden" id="teacher-school-id" name="school_id" value="">
+
+          <h3>Your school</h3>
+
+          <div class="form-group">
+            <label for="teacher-school-code">School code</label>
+            <input type="text" id="teacher-school-code" name="school_code" placeholder="GRACE-4821" autocomplete="off" required>
+            <p class="hint">Your principal will give you this code.</p>
+          </div>
+
+          <!-- Shown by my JS once the code is found (remove "hidden"). Sample content below. -->
+          <div id="school-found-box" class="card found-box hidden">
+            <div class="row">
+              <div id="school-found-logo" class="logo-circle"></div>
+              <div>
+                <div class="muted small">You are joining</div>
+                <div id="school-found-name" class="teacher-name">Grace International School</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shown by my JS when the code is not found -->
+          <div id="school-code-error" class="message error hidden">
+            We could not find a school with that code. Please check it and try again.
+          </div>
+
+          <h3 class="section-gap">About you</h3>
+
+          <div class="form-group center">
+            <!-- My JS adds an img inside this circle -->
+            <div id="teacher-photo-preview" class="photo-circle large center-circle"></div>
+            <label for="teacher-photo" class="photo-label">Your photo</label>
+            <input type="file" id="teacher-photo" name="photo" accept="image/*">
+            <p class="hint">A clear photo of your face, please.</p>
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label for="teacher-name">Full name</label>
+              <input type="text" id="teacher-name" name="full_name" autocomplete="name" placeholder="Mr Chidi Eze" required>
+            </div>
+
+            <div class="form-group full">
+              <label for="teacher-subjects">Subjects you teach</label>
+              <input type="text" id="teacher-subjects" name="subjects" placeholder="Mathematics, Physics">
+              <p class="hint">Separate subjects with commas.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="teacher-email">Email</label>
+              <input type="email" id="teacher-email" name="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="teacher-phone">Phone number</label>
+              <input type="tel" id="teacher-phone" name="phone" autocomplete="tel" placeholder="0803 000 0000" required>
+            </div>
+
+            <div class="form-group">
+              <label for="teacher-password">Password</label>
+              <input type="password" id="teacher-password" name="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+            </div>
+
+            <div class="form-group">
+              <label for="teacher-password-confirm">Confirm password</label>
+              <input type="password" id="teacher-password-confirm" name="password_confirm" autocomplete="new-password" placeholder="Type it again" required>
+            </div>
+
+          </div>
+
+          <button type="submit" id="signup-submit-btn" class="btn btn-block">Join my school</button>
+
+        </form>
+
+        <div class="auth-links">
+          <p>Already have an account? <a href="login.html" id="link-login">Log in</a></p>
+        </div>
+
+      </section>
+
+      <!-- ========== STEP 2: SUCCESS (my JS removes "hidden" after sign up) ========== -->
+      <section id="signup-success-section" class="hidden">
+
+        <h1 class="auth-title">Thank you</h1>
+        <p class="auth-sub">
+          Your details have been sent to <span id="success-school-name">Grace International School</span>.
+          You can check in once your principal approves you.
+        </p>
+
+        <div class="message info">
+          Waiting for approval. Try logging in again later.
+        </div>
+
+        <a href="login.html" id="go-to-login-btn" class="btn btn-block">Back to log in</a>
+
+      </section>
+
+    </div>
+  </main>
+
+</body>
+</html>

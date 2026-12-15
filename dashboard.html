@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/dashboard.js"></script>
+</head>
+<body>
+
+  <!-- Top bar: school logo and name on the left, Log Out on the right -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- My JS adds an img inside this circle -->
+        <div id="school-logo" class="logo-circle"></div>
+        <span id="school-name" class="brand-name">Grace International School</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <a href="dashboard.html" id="tab-dashboard" class="tab active">Dashboard</a>
+      <a href="teachers.html" id="tab-teachers" class="tab">Teachers</a>
+      <a href="qr.html" id="tab-qr" class="tab">QR Code</a>
+      <a href="setting.html" id="tab-settings" class="tab">Settings</a>
+      <a href="billing.html" id="tab-billing" class="tab">Billing</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <h1 class="page-title">Dashboard</h1>
+    <p id="dashboard-date-label" class="page-sub">Showing Monday, 8 December 2026</p>
+
+    <!-- Shown by my JS if the school is suspended or a payment is overdue -->
+    <div id="dashboard-notice" class="message error hidden">
+      Your subscription is overdue. Please go to Billing to pay.
+    </div>
+
+    <!-- Summary counts -->
+    <section class="stats">
+      <div class="stat">
+        <span id="count-total" class="stat-number">24</span>
+        <span class="stat-label">Total teachers</span>
+      </div>
+      <div class="stat">
+        <span id="count-checked-in" class="stat-number">19</span>
+        <span class="stat-label">Checked in</span>
+      </div>
+      <div class="stat">
+        <span id="count-late" class="stat-number">3</span>
+        <span class="stat-label">Late</span>
+      </div>
+      <div class="stat">
+        <span id="count-not-in" class="stat-number">5</span>
+        <span class="stat-label">Not yet in</span>
+      </div>
+    </section>
+
+    <!-- Search and date filter -->
+    <section class="toolbar">
+      <input type="search" id="search-input" placeholder="Search by name or subject" aria-label="Search teachers">
+      <input type="date" id="date-filter" aria-label="Choose a date">
+      <button type="button" id="today-btn" class="btn btn-outline">Today</button>
+    </section>
+
+    <div class="stack">
+
+      <!-- Ranked teacher list -->
+      <section class="card">
+        <h2 class="card-title">Teacher ranking</h2>
+        <p class="card-sub">Highest score first. Scores come from attendance and lateness.</p>
+
+        <!-- My JS will repeat one <li class="teacher-row"> for every teacher. The three below are samples. -->
+        <ul id="teacher-list" class="teacher-list">
+
+          <li class="teacher-row">
+            <span class="rank">1</span>
+            <div class="photo-circle"></div>
+            <div class="teacher-info">
+              <div class="teacher-name">Mrs Ada Obi</div>
+              <div class="teacher-meta">English, Literature</div>
+              <div class="teacher-meta">
+                Checked in 7:32 AM
+                <span class="flag hidden">Time mismatch</span>
+              </div>
+            </div>
+            <div class="teacher-score">
+              <div class="score-bar"><div class="score-fill" style="width: 96%;"></div></div>
+              <span class="score-percent">96%</span>
+              <span class="badge good">Good</span>
+            </div>
+          </li>
+
+          <li class="teacher-row">
+            <span class="rank">2</span>
+            <div class="photo-circle"></div>
+            <div class="teacher-info">
+              <div class="teacher-name">Mr Chidi Eze</div>
+              <div class="teacher-meta">Mathematics, Physics</div>
+              <div class="teacher-meta">
+                Checked in 7:48 AM
+                <span class="flag">Time mismatch</span>
+              </div>
+            </div>
+            <div class="teacher-score">
+              <div class="score-bar"><div class="score-fill fair" style="width: 68%;"></div></div>
+              <span class="score-percent">68%</span>
+              <span class="badge fair">Fair</span>
+            </div>
+          </li>
+
+          <li class="teacher-row">
+            <span class="rank">3</span>
+            <div class="photo-circle"></div>
+            <div class="teacher-info">
+              <div class="teacher-name">Mr Tunde Bello</div>
+              <div class="teacher-meta">Civic Education</div>
+              <div class="teacher-meta">
+                Not yet in
+                <span class="flag hidden">Time mismatch</span>
+              </div>
+            </div>
+            <div class="teacher-score">
+              <div class="score-bar"><div class="score-fill poor" style="width: 35%;"></div></div>
+              <span class="score-percent">35%</span>
+              <span class="badge poor">Poor</span>
+            </div>
+          </li>
+
+        </ul>
+
+        <!-- Shown by my JS when the search finds nobody -->
+        <p id="teacher-list-empty" class="muted center hidden">No teachers found.</p>
+      </section>
+
+      <!-- Check-in log -->
+      <section>
+        <h2>Check-in log</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Teacher</th>
+                <th>Date</th>
+                <th>Phone time</th>
+                <th>Server time</th>
+                <th>Status</th>
+                <th>Flag</th>
+              </tr>
+            </thead>
+            <!-- My JS will repeat these rows. The rows below are samples. -->
+            <tbody id="checkin-log-body">
+              <tr>
+                <td>Mrs Ada Obi</td>
+                <td>8 Dec 2026</td>
+                <td>7:32 AM</td>
+                <td>7:32 AM</td>
+                <td><span class="badge good">On time</span></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>Mr Chidi Eze</td>
+                <td>8 Dec 2026</td>
+                <td>7:48 AM</td>
+                <td>8:21 AM</td>
+                <td><span class="badge late">Late</span></td>
+                <td><span class="flag">Time mismatch</span></td>
+              </tr>
+              <tr>
+                <td>Mr Tunde Bello</td>
+                <td>8 Dec 2026</td>
+                <td>-</td>
+                <td>-</td>
+                <td><span class="badge absent">Absent</span></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="checkin-log-empty" class="muted center hidden" style="margin-top: 12px;">No check-ins for this date.</p>
+      </section>
+
+    </div>
+
+  </main>
+
+</body>
+</html>
