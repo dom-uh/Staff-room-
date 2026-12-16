@@ -273,12 +273,12 @@ const fetchMyCheckins = async () => {
 
 const loadFromServer = async () => {
   const userSnap = await getDoc(doc(db, "users", uid));
-  if (!userSnap.exists()) return { redirect: "login.html" };
+  if (!userSnap.exists()) return { redirect: "index.html" };
 
   const { role, schoolId: sid } = userSnap.data();
   if (role === "superadmin") return { redirect: "admin.html" };
   if (role === "admin") return { redirect: "dashboard.html" };
-  if (role !== "teacher") return { redirect: "login.html" };
+  if (role !== "teacher") return { redirect: "index.html" };
 
   schoolId = sid;
   const [schoolSnap, teacherSnap, checkins] = await Promise.all([
@@ -684,7 +684,7 @@ setInterval(updateClock, 250);
 
 onAuthStateChanged(auth, (user) => {
   if (!user) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return;
   }
   uid = user.uid;
@@ -693,5 +693,5 @@ onAuthStateChanged(auth, (user) => {
 
 logoutBtn.addEventListener("click", async () => {
   await signOut(auth);
-  window.location.href = "login.html";
+  window.location.href = "index.html";
 });
