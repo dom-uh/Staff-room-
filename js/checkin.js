@@ -675,7 +675,6 @@ window.addEventListener("online", async () => {
 window.addEventListener("offline", render);
 setInterval(render, 1000);
 
-// The phone time shows seconds and updates all the time, even before the page has loaded
 const updateClock = () => {
   const text = clockWithSeconds(new Date());
   if (phoneTimeEl.textContent !== text) phoneTimeEl.textContent = text;
