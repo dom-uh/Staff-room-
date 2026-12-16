@@ -172,7 +172,7 @@ planFilter.addEventListener("change", render);
 // ---------- Only the super admin may open this page ----------
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return;
   }
 
@@ -180,18 +180,18 @@ onAuthStateChanged(auth, async (user) => {
     const userSnap = await getDoc(doc(db, "users", user.uid));
 
     if (!userSnap.exists() || userSnap.data().role !== "superadmin") {
-      window.location.href = "login.html";
+      window.location.href = "index.html";
       return;
     }
 
     loadSchools();
   } catch (err) {
     console.error(err);
-    window.location.href = "login.html";
+    window.location.href = "index.html";
   }
 });
 
 logoutBtn.addEventListener("click", async () => {
   await signOut(auth);
-  window.location.href = "login.html";
+  window.location.href = "index.html";
 });

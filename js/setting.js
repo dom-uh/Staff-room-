@@ -264,14 +264,14 @@ form.addEventListener("submit", async (e) => {
 // ---------- Only the principal may open this page ----------
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return;
   }
 
   try {
     const userSnap = await getDoc(doc(db, "users", user.uid));
     if (!userSnap.exists()) {
-      window.location.href = "login.html";
+      window.location.href = "index.html";
       return;
     }
 
@@ -285,7 +285,7 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
     if (role !== "admin") {
-      window.location.href = "login.html";
+      window.location.href = "index.html";
       return;
     }
 
@@ -308,5 +308,5 @@ onAuthStateChanged(auth, async (user) => {
 
 logoutBtn.addEventListener("click", async () => {
   await signOut(auth);
-  window.location.href = "login.html";
+  window.location.href = "index.html";
 });

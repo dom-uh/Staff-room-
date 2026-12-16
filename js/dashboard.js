@@ -249,7 +249,7 @@ const loadData = async () => {
 // ---------- Sign-in and school ----------
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return;
   }
 
@@ -257,7 +257,7 @@ onAuthStateChanged(auth, async (user) => {
     const userSnap = await getDoc(doc(db, "users", user.uid));
 
     if (!userSnap.exists()) {
-      window.location.href = "login.html";
+      window.location.href = "index.html";
       return;
     }
 
@@ -311,5 +311,5 @@ todayBtn.addEventListener("click", () => {
 
 logoutBtn.addEventListener("click", async () => {
   await signOut(auth);
-  window.location.href = "login.html";
+  window.location.href = "index.html";
 });
