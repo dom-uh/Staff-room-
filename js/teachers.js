@@ -210,7 +210,8 @@ document.addEventListener("click", async (e) => {
   } catch (err) {
     console.error(err);
     btn.disabled = false;
-    showMessage("Something went wrong. Please try again.", true);
+    // Shows the real reason (for example: permission-denied) so we can fix it
+    showMessage("Something went wrong: " + (err.code || err.message), true);
   }
 });
 
