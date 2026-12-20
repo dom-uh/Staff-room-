@@ -3,26 +3,30 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import {
   doc, getDoc, collection, getDocs, query, where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { applyBranding, isClosedDate } from "./branding.js";
+
+const byId = (id) => document.getElementById(id);
 
 // ---------- Page elements ----------
-const schoolNameEl = document.getElementById("school-name");
-const logoutBtn = document.getElementById("logout-btn");
-const dateLabel = document.getElementById("dashboard-date-label");
-const notice = document.getElementById("dashboard-notice");
-const countTotal = document.getElementById("count-total");
-const countCheckedIn = document.getElementById("count-checked-in");
-const countLate = document.getElementById("count-late");
-const countNotIn = document.getElementById("count-not-in");
-const searchInput = document.getElementById("search-input");
-const dateFilter = document.getElementById("date-filter");
-const todayBtn = document.getElementById("today-btn");
-const teacherList = document.getElementById("teacher-list");
-const teacherListEmpty = document.getElementById("teacher-list-empty");
-const logBody = document.getElementById("checkin-log-body");
-const logEmpty = document.getElementById("checkin-log-empty");
+const schoolNameEl = byId("school-name");
+const schoolLogo = byId("school-logo");
+const logoutBtn = byId("logout-btn");
+const dateLabel = byId("dashboard-date-label");
+const notice = byId("dashboard-notice");
+const countTotal = byId("count-total");
+const countCheckedIn = byId("count-checked-in");
+const countLate = byId("count-late");
+const countNotIn = byId("count-not-in");
+const searchInput = byId("search-input");
+const dateFilter = byId("date-filter");
+const todayBtn = byId("today-btn");
+const teacherList = byId("teacher-list");
+const teacherListEmpty = byId("teacher-list-empty");
+const logBody = byId("checkin-log-body");
+const logEmpty = byId("checkin-log-empty");
 
 // ---------- Settings ----------
-const SCORE_DAYS = 30;        // scores use the last 30 days
+const SCORE_DAYS = 30;        // scores and the loaded records cover the last 30 days
 const MISMATCH_MINUTES = 5;   // phone and server clocks differ by more than this = flag
 
 // ---------- Helpers ----------
@@ -62,18 +66,27 @@ const formatTime = (date) => {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 };
 
+const closedOn = (dayString) => isClosedDate(new Date(dayString + "T00:00:00"));
+
+const toServerDate = (value) =>
+  value && typeof value.toDate === "function" ? value.toDate() : null;
+
 const phoneDate = (c) =>
   typeof c.phoneTime === "number" ? new Date(c.phoneTime) : null;
 
-const serverDate = (c) =>
-  c.serverTime && typeof c.serverTime.toDate === "function" ? c.serverTime.toDate() : null;
+const serverDate = (c) => toServerDate(c.serverTime);
 
-const hasMismatch = (c) => {
-  const phone = phoneDate(c);
-  const server = serverDate(c);
-  if (!phone || !server) return false;
-  return Math.abs(phone - server) > MISMATCH_MINUTES * 60 * 1000;
-};
+const clockOutPhoneDate = (c) =>
+  typeof c.clockOutPhoneTime === "number" ? new Date(c.clockOutPhoneTime) : null;
+
+const clockOutServerDate = (c) => toServerDate(c.clockOutServerTime);
+
+const differs = (phone, server) =>
+  Boolean(phone && server && Math.abs(phone - server) > MISMATCH_MINUTES * 60 * 1000);
+
+// A flag shows if the phone clock was wrong at check-in or at clock-out
+const hasMismatch = (c) =>
+  differs(phoneDate(c), serverDate(c)) || differs(clockOutPhoneDate(c), clockOutServerDate(c));
 
 const matchesSearch = (teacher, term) => {
   if (!term) return true;
@@ -84,19 +97,39 @@ const matchesSearch = (teacher, term) => {
 
 // ---------- Data ----------
 let schoolId = null;
-let teachers = [];   // approved teachers only
-let checkins = [];   // check-ins from the last 30 days
-let selectedDate = todayString();
+let settings = {};
+let teachers = [];       // approved teachers only
+let checkins = [];       // check-in records, with clock-out times
+let loadedFrom = daysAgoString(SCORE_DAYS - 1);
+const loadedDays = new Set();   // older days fetched when you pick them
+let selectedDate = todayString();   // an empty text means all loaded records
+
+// Ratings and late points come from the Settings page
+const goodLevel = () => (typeof settings.goodLevel === "number" ? settings.goodLevel : 80);
+const fairLevel = () => (typeof settings.fairLevel === "number" ? settings.fairLevel : 50);
+const latePoints = () => (typeof settings.latePoints === "number" ? settings.latePoints : 50) / 100;
+
+// The table header gets a Clock out column without any change to dashboard.html
+const ensureClockOutColumn = () => {
+  const headRow = logBody.closest("table")?.querySelector("thead tr");
+  if (!headRow || headRow.dataset.clockout) return;
+  const th = document.createElement("th");
+  th.textContent = "Clock out";
+  headRow.appendChild(th);
+  headRow.dataset.clockout = "1";
+};
 
 // ---------- Scores ----------
-// A day on time = 1 point, a late day = 0.5, absent = 0.
+// On time = 1 point, late = the late points from Settings, absent = 0.
 // Score = points / school days in the last 30 days, as a percentage.
 const calculateScores = () => {
-  const schoolDays = new Set(checkins.map((c) => c.date)).size;
+  const from = daysAgoString(SCORE_DAYS - 1);
+  const recent = checkins.filter((c) => c.date >= from);
+  const schoolDays = new Set(recent.map((c) => c.date)).size;
   const pointsByTeacher = {};
 
-  checkins.forEach((c) => {
-    const points = c.status === "late" ? 0.5 : 1;
+  recent.forEach((c) => {
+    const points = c.status === "late" ? latePoints() : 1;
     if (!pointsByTeacher[c.teacherId]) pointsByTeacher[c.teacherId] = {};
     const days = pointsByTeacher[c.teacherId];
     days[c.date] = Math.max(days[c.date] || 0, points);
@@ -111,15 +144,46 @@ const calculateScores = () => {
   return scores;
 };
 
+// ---------- Rows of the check-in log ----------
+const logRow = (name, c) => {
+  const isLate = c.status === "late";
+  return `
+    <tr>
+      <td>${safe(name)}</td>
+      <td>${shortDate(c.date)}</td>
+      <td>${formatTime(phoneDate(c))}</td>
+      <td>${formatTime(serverDate(c))}</td>
+      <td><span class="badge ${isLate ? "late" : "good"}">${isLate ? "Late" : "On time"}</span></td>
+      <td>${hasMismatch(c) ? '<span class="flag">Time mismatch</span>' : "-"}</td>
+      <td>${formatTime(clockOutPhoneDate(c))}</td>
+    </tr>`;
+};
+
+const absentRow = (name, day) => `
+    <tr>
+      <td>${safe(name)}</td>
+      <td>${shortDate(day)}</td>
+      <td>-</td>
+      <td>-</td>
+      <td><span class="badge absent">Absent</span></td>
+      <td>-</td>
+      <td>-</td>
+    </tr>`;
+
 // ---------- Drawing the page ----------
 const render = () => {
   const term = searchInput.value.trim().toLowerCase();
-  const isToday = selectedDate === todayString();
+  const viewDate = selectedDate || todayString();
+  const isToday = viewDate === todayString();
+  const closed = closedOn(viewDate);
+  const showAll = selectedDate === "" || term !== "";
 
-  dateLabel.textContent = "Showing " + longDate(selectedDate);
+  dateLabel.textContent = showAll
+    ? "Showing all records from the last " + SCORE_DAYS + " days (pick a date to see an older day)"
+    : "Showing " + longDate(viewDate) + (closed ? " (school closed)" : "");
 
   // Check-ins for the chosen day, one per teacher
-  const dayCheckins = checkins.filter((c) => c.date === selectedDate);
+  const dayCheckins = checkins.filter((c) => c.date === viewDate);
   const byTeacher = {};
   dayCheckins.forEach((c) => { byTeacher[c.teacherId] = c; });
 
@@ -129,7 +193,7 @@ const render = () => {
   countTotal.textContent = teachers.length;
   countCheckedIn.textContent = checkedIn;
   countLate.textContent = late;
-  countNotIn.textContent = teachers.length - checkedIn;
+  countNotIn.textContent = closed ? 0 : teachers.length - checkedIn;
 
   // Ranking list
   const scores = calculateScores();
@@ -144,16 +208,23 @@ const render = () => {
   ranked.forEach((t, index) => {
     const c = byTeacher[t.id];
     let statusText;
-    if (c) statusText = "Checked in " + formatTime(phoneDate(c) || serverDate(c));
-    else statusText = isToday ? "Not yet in" : "No check-in";
+    if (c) {
+      statusText = "Checked in " + formatTime(phoneDate(c) || serverDate(c));
+      const out = clockOutPhoneDate(c);
+      if (out) statusText += ", out " + formatTime(out);
+    } else if (closed) {
+      statusText = "School closed";
+    } else {
+      statusText = isToday ? "Not yet in" : "No check-in";
+    }
 
     const flag = c && hasMismatch(c) ? '<span class="flag">Time mismatch</span>' : "";
 
     let badgeClass = "poor";
     let badgeText = "Poor";
     let fillClass = "poor";
-    if (t.score >= 80) { badgeClass = "good"; badgeText = "Good"; fillClass = ""; }
-    else if (t.score >= 60) { badgeClass = "fair"; badgeText = "Fair"; fillClass = "fair"; }
+    if (t.score >= goodLevel()) { badgeClass = "good"; badgeText = "Good"; fillClass = ""; }
+    else if (t.score >= fairLevel()) { badgeClass = "fair"; badgeText = "Fair"; fillClass = "fair"; }
 
     const photo = t.photoURL ? `<img src="${safe(t.photoURL)}" alt="">` : "";
 
@@ -181,41 +252,40 @@ const render = () => {
 
   const rows = [];
 
-  dayCheckins
-    .slice()
-    .sort((a, b) => (phoneDate(a) || 0) - (phoneDate(b) || 0))
-    .forEach((c) => {
-      const teacher = teacherById[c.teacherId];
-      if (!teacher || !matchesSearch(teacher, term)) return;
-      const isLate = c.status === "late";
-      rows.push(`
-        <tr>
-          <td>${safe(teacher.name)}</td>
-          <td>${shortDate(c.date)}</td>
-          <td>${formatTime(phoneDate(c))}</td>
-          <td>${formatTime(serverDate(c))}</td>
-          <td><span class="badge ${isLate ? "late" : "good"}">${isLate ? "Late" : "On time"}</span></td>
-          <td>${hasMismatch(c) ? '<span class="flag">Time mismatch</span>' : "-"}</td>
-        </tr>`);
-    });
+  if (showAll) {
+    // Every loaded record, newest day first
+    checkins
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date) || (phoneDate(b) || 0) - (phoneDate(a) || 0))
+      .forEach((c) => {
+        const teacher = teacherById[c.teacherId];
+        if (!teacher || !matchesSearch(teacher, term)) return;
+        rows.push(logRow(teacher.name, c));
+      });
+  } else {
+    dayCheckins
+      .slice()
+      .sort((a, b) => (phoneDate(a) || 0) - (phoneDate(b) || 0))
+      .forEach((c) => {
+        const teacher = teacherById[c.teacherId];
+        if (!teacher) return;
+        rows.push(logRow(teacher.name, c));
+      });
 
-  // For past days that had check-ins, list the teachers who never checked in as absent
-  if (!isToday && dayCheckins.length > 0) {
-    teachers.forEach((t) => {
-      if (byTeacher[t.id] || !matchesSearch(t, term)) return;
-      rows.push(`
-        <tr>
-          <td>${safe(t.name)}</td>
-          <td>${shortDate(selectedDate)}</td>
-          <td>-</td>
-          <td>-</td>
-          <td><span class="badge absent">Absent</span></td>
-          <td>-</td>
-        </tr>`);
-    });
+    // For past school days with check-ins, teachers who never checked in are Absent
+    if (!isToday && !closed && dayCheckins.length > 0) {
+      teachers.forEach((t) => {
+        if (!byTeacher[t.id]) rows.push(absentRow(t.name, viewDate));
+      });
+    }
   }
 
   logBody.innerHTML = rows.join("");
+  logEmpty.textContent = showAll
+    ? "No records found."
+    : closed
+      ? "School is closed on this day."
+      : "No check-ins for this date.";
   logEmpty.classList.toggle("hidden", rows.length > 0);
 };
 
@@ -229,11 +299,9 @@ const loadData = async () => {
       if (t.status === "active") teachers.push(t);
     });
 
+    loadedFrom = daysAgoString(SCORE_DAYS - 1);
     const checkinSnap = await getDocs(
-      query(
-        collection(db, "schools", schoolId, "checkins"),
-        where("date", ">=", daysAgoString(SCORE_DAYS - 1))
-      )
+      query(collection(db, "schools", schoolId, "checkins"), where("date", ">=", loadedFrom))
     );
     checkins = [];
     checkinSnap.forEach((d) => checkins.push({ id: d.id, ...d.data() }));
@@ -243,6 +311,22 @@ const loadData = async () => {
     console.error(err);
     notice.textContent = "Could not load the dashboard. Please refresh the page.";
     notice.classList.remove("hidden");
+  }
+};
+
+// An older day is fetched only when you pick it, so the page stays quick
+const loadDay = async (day) => {
+  if (!day || day >= loadedFrom || loadedDays.has(day)) return;
+  try {
+    const snap = await getDocs(
+      query(collection(db, "schools", schoolId, "checkins"), where("date", "==", day))
+    );
+    snap.forEach((d) => {
+      if (!checkins.some((c) => c.id === d.id)) checkins.push({ id: d.id, ...d.data() });
+    });
+    loadedDays.add(day);
+  } catch (err) {
+    console.error(err);
   }
 };
 
@@ -263,8 +347,16 @@ onAuthStateChanged(auth, async (user) => {
 
     const userData = userSnap.data();
 
-    if (userData.role !== "admin") {
+    if (userData.role === "teacher") {
       window.location.href = "checkin.html";
+      return;
+    }
+    if (userData.role === "superadmin") {
+      window.location.href = "admin.html";
+      return;
+    }
+    if (userData.role !== "admin") {
+      window.location.href = "index.html";
       return;
     }
 
@@ -274,6 +366,8 @@ onAuthStateChanged(auth, async (user) => {
     if (schoolSnap.exists()) {
       const school = schoolSnap.data();
       schoolNameEl.textContent = school.schoolName;
+      settings = school.settings || {};
+      applyBranding(settings, schoolLogo);
 
       // Shows the red notice if the school is marked suspended or overdue
       const status = (school.status || "").toLowerCase();
@@ -285,7 +379,6 @@ onAuthStateChanged(auth, async (user) => {
       }
     }
 
-    dateFilter.min = daysAgoString(SCORE_DAYS - 1);
     dateFilter.max = todayString();
     dateFilter.value = selectedDate;
 
@@ -298,8 +391,10 @@ onAuthStateChanged(auth, async (user) => {
 // ---------- Search, date and buttons ----------
 searchInput.addEventListener("input", render);
 
-dateFilter.addEventListener("change", () => {
-  selectedDate = dateFilter.value || todayString();
+// Clearing the date shows all loaded records
+dateFilter.addEventListener("change", async () => {
+  selectedDate = dateFilter.value;
+  await loadDay(selectedDate);
   render();
 });
 
@@ -313,3 +408,5 @@ logoutBtn.addEventListener("click", async () => {
   await signOut(auth);
   window.location.href = "index.html";
 });
+
+ensureClockOutColumn();

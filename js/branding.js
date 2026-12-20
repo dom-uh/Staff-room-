@@ -46,3 +46,9 @@ export const applyBranding = (settings, logoBox) => {
     logoBox.appendChild(img);
   }
 };
+
+// Days the school is closed. 0 is Sunday, 1 is Monday ... 5 is Friday, 6 is Saturday.
+// Change this list to change the closed days (for example [0, 5] for Friday and Sunday).
+export const CLOSED_DAYS = [0, 6];
+
+export const isClosedDate = (date) => CLOSED_DAYS.includes(date.getDay());

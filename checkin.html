@@ -3,117 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Morning check-in - School Attendance</title>
+  <title>Staff Room - Attendance</title>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/checkin.js"></script>
 </head>
+
 <body>
 
-  <!-- Top bar: school logo and name on the left, Log Out on the right -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <!-- My JS adds an img inside this circle -->
         <div id="school-logo" class="logo-circle"></div>
-        <span id="school-name" class="brand-name">Grace International School</span>
+        <span id="school-name" class="brand-name">Staff Room</span>
       </div>
-      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">
+        Log Out
+      </button>
     </div>
   </header>
 
   <main class="container" style="max-width: 520px;">
 
-    <!-- Teacher photo and name -->
     <section class="checkin-header" style="margin-bottom: 20px;">
-      <!-- My JS adds an img inside this circle -->
       <div id="teacher-photo" class="photo-circle large"></div>
-      <h1 id="teacher-name" class="page-title">Good morning, Mr Chidi Eze</h1>
-      <p id="today-date" class="page-sub" style="margin-bottom: 0;">Monday, 8 December 2026</p>
+      <h1 id="teacher-name" class="page-title">Welcome</h1>
+      <p id="today-date" class="page-sub" style="margin-bottom: 0;"></p>
     </section>
 
-    <!-- Message shown after a check-in attempt (my JS removes "hidden" and changes the class to message success, message error or message info) -->
-    <div id="checkin-message" class="message success hidden">
-      You are checked in. Have a good day.
-    </div>
+    <div id="checkin-message" class="message success hidden"></div>
 
-    <!-- Shown when the principal has not approved this teacher yet -->
     <div id="approval-notice" class="message info hidden">
-      Your principal has not approved you yet. You can check in once you are approved.
+      Your principal has not approved you yet.
     </div>
 
     <div class="stack">
 
-      <!-- Morning window notice. My JS swaps "open" and "closed". -->
+      <!-- Attendance window -->
       <div id="window-notice" class="window-notice open">
-        <span id="window-notice-text">Check-in is open until 8:30 AM</span>
-        <span id="window-countdown" class="countdown">00:42:15</span>
+        <span id="window-notice-text">Checking attendance window...</span>
+        <span id="window-countdown" class="countdown"></span>
       </div>
 
-      <!-- Status card -->
+      <!-- Status -->
       <section class="card">
         <h2 class="card-title">Your status</h2>
-        <p class="card-sub">Please make sure these are fine before you check in.</p>
+        <p class="card-sub">Check these before taking attendance.</p>
 
         <ul class="status-list">
           <li class="status-item">
             <span class="status-label">Connection</span>
-            <!-- My JS sets the text and adds ok, warn or bad -->
             <span id="connection-status" class="status-value ok">Online</span>
           </li>
+
           <li class="status-item">
             <span class="status-label">Location</span>
-            <span id="location-status" class="status-value ok">Inside the school area</span>
+            <span id="location-status" class="status-value">Checking...</span>
           </li>
+
           <li class="status-item">
-            <span class="status-label">Time on your phone</span>
-            <span id="phone-time" class="status-value">7:48 AM</span>
+            <span class="status-label">Phone time</span>
+            <span id="phone-time" class="status-value"></span>
           </li>
         </ul>
 
-        <!-- Shown by my JS when the teacher is offline -->
-        <div id="offline-notice" class="message info hidden" style="margin-top: 12px; margin-bottom: 0;">
-          You are offline. Please scan the school QR code to check in. It will be sent when your phone is back online.
+        <div id="offline-notice" class="message info hidden"
+             style="margin-top: 12px; margin-bottom: 0;">
+          You are offline. Your attendance will be queued for syncing.
         </div>
       </section>
 
-      <!-- Check-in button. The hidden school id lets my JS keep each school's data separate. -->
+      <!-- Check In -->
       <form id="checkin-form" class="card">
-        <input type="hidden" id="checkin-school-id" name="school_id" value="">
+        <input type="hidden" id="checkin-school-id" name="school_id">
 
-        <h2 class="card-title">Check in</h2>
-        <p class="card-sub">Tap the button when you are at school.</p>
+        <h2 class="card-title">Morning Check In</h2>
+        <p class="card-sub">
+          Confirm your arrival at school.
+        </p>
 
-        <button type="submit" id="checkin-btn" class="btn btn-big btn-block">Check me in</button>
+        <button type="submit" id="checkin-btn"
+                class="btn btn-big btn-block">
+          Check me in
+        </button>
       </form>
 
-      <!-- QR scan box -->
+      <!-- Clock Out -->
       <section class="card">
-        <h2 class="card-title">Scan the school QR code</h2>
-        <p class="card-sub">The QR code is kept in the principal's office. Use this if you are outside the school area or offline.</p>
+        <h2 class="card-title">Clock Out</h2>
+        <p class="card-sub">
+          Confirm your departure when your school day is over.
+        </p>
 
-        <!-- My JS puts the camera view in here -->
+        <div id="clockout-status" class="message info hidden"></div>
+
+        <button type="button" id="clockout-btn"
+                class="btn btn-big btn-block">
+          Clock me out
+        </button>
+
+        <p id="clockout-window-text" class="card-sub"
+           style="margin-top: 12px; margin-bottom: 0;">
+          Clock-out availability will appear here.
+        </p>
+
+        <button type="button" id="clockout-qr-btn"
+                class="btn btn-outline btn-block"
+                style="margin-top: 12px;">
+          Clock Out with QR
+        </button>
+      </section>
+
+      <!-- QR Scanner -->
+      <section class="card">
+        <h2 class="card-title">School QR Scanner</h2>
+        <p class="card-sub">
+          Scan your school's QR code when required.
+        </p>
+
         <div id="qr-scan-box" class="scan-box">
-          <span id="qr-scan-placeholder">The camera will show here</span>
+          <span id="qr-scan-placeholder">
+            The camera will show here
+          </span>
         </div>
 
-        <div class="btn-row" style="margin-top: 16px; justify-content: center;">
-          <button type="button" id="start-scan-btn" class="btn btn-outline">Start scanning</button>
-          <button type="button" id="stop-scan-btn" class="btn btn-outline hidden">Stop scanning</button>
+        <div class="btn-row"
+             style="margin-top: 16px; justify-content: center;">
+
+          <button type="button" id="start-scan-btn"
+                  class="btn btn-outline">
+            Start scanning
+          </button>
+
+          <button type="button" id="stop-scan-btn"
+                  class="btn btn-outline hidden">
+            Stop scanning
+          </button>
         </div>
 
-        <!-- Result of the scan -->
-        <div id="qr-scan-message" class="message error hidden" style="margin-top: 16px; margin-bottom: 0;">
-          That QR code is not from your school. Please try again.
+        <div id="qr-scan-message"
+             class="message error hidden"
+             style="margin-top: 16px; margin-bottom: 0;">
         </div>
       </section>
 
-      <!-- Last check-in and waiting to sync -->
+      <!-- Attendance history status -->
       <section class="card">
         <ul class="status-list">
           <li class="status-item">
             <span class="status-label">Last check-in</span>
-            <span id="last-checkin" class="status-value">Friday, 5 December, 7:41 AM</span>
+            <span id="last-checkin" class="status-value">
+              No check-in yet
+            </span>
           </li>
+
           <li class="status-item">
             <span class="status-label">Waiting to sync</span>
             <span id="sync-count" class="status-value">0</span>
@@ -122,7 +164,7 @@
       </section>
 
     </div>
-
   </main>
 
 </body>
+</html>

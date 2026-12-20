@@ -67,7 +67,7 @@ const makeInviteLink = () =>
 
 // The message the teacher receives
 const inviteMessage = () =>
-  `You are invited to join ${school.schoolName} on School Attendance.\n\nSign up here: ${makeInviteLink()}\n\nSchool code: ${schoolCodeEl.textContent}`;
+  `You are invited to join ${school.schoolName} on Staff Room.\n\nSign up here: ${makeInviteLink()}\n\nSchool code: ${schoolCodeEl.textContent}`;
 
 // WhatsApp wants the number with the country code and no + or spaces
 const toWhatsappNumber = (value) => {
