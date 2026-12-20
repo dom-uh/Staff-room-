@@ -330,6 +330,33 @@ const loadDay = async (day) => {
   }
 };
 
+// ---------- Free trial notice ----------
+const TRIAL_DAYS = 14;          // keep the same number as in billing.js
+const TRIAL_WARNING_DAYS = 7;   // the notice shows when this many days are left
+
+const showTrialNotice = (school) => {
+  const created = toServerDate(school.createdAt);
+  const trialEnd =
+    toServerDate(school.trialEnds) ||
+    (created ? new Date(created.getTime() + TRIAL_DAYS * 86400000) : null);
+  const paidUntil = toServerDate(school.paidUntil);
+  const now = new Date();
+
+  if (!trialEnd || school.status === "active" || (paidUntil && now < paidUntil)) return;
+
+  const daysLeft = Math.ceil((trialEnd - now) / 86400000);
+  if (daysLeft > TRIAL_WARNING_DAYS) return;
+
+  if (daysLeft > 0) {
+    notice.className = "message info";
+    notice.textContent =
+      `Your free trial ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}, on ${longDate(dateString(trialEnd))}. Please go to Billing to pay.`;
+  } else {
+    notice.className = "message error";
+    notice.textContent = "Your free trial has ended. Please go to Billing to pay.";
+  }
+};
+
 // ---------- Sign-in and school ----------
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -376,6 +403,8 @@ onAuthStateChanged(auth, async (user) => {
           ? "Your school is suspended. Please go to Billing."
           : "Your subscription is overdue. Please go to Billing to pay.";
         notice.classList.remove("hidden");
+      } else {
+        showTrialNotice(school);
       }
     }
 

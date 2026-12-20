@@ -11,7 +11,7 @@ const byId = (id) => document.getElementById(id);
 // This key is safe to show in the browser. Never put your secret key in this file.
 const FLUTTERWAVE_PUBLIC_KEY = "PASTE_YOUR_FLUTTERWAVE_PUBLIC_KEY_HERE";
 
-const TRIAL_DAYS = 30;
+const TRIAL_DAYS = 14;
 
 const PLANS = {
   small: { name: "Small", price: 8000, limit: 10 },
@@ -119,7 +119,7 @@ const effectiveStatus = () => {
 };
 
 const STATUS_LABELS = {
-  trial: "Free month",
+  trial: "Free trial",
   active: "Active",
   overdue: "Overdue",
   suspended: "Suspended"
@@ -149,7 +149,7 @@ const renderPlan = () => {
   } else if (status === "trial" && due) {
     const daysLeft = Math.ceil((due.getTime() - Date.now()) / 86400000);
     if (daysLeft <= 7) {
-      noticeText = `Your free month ends on ${longDate(due)}. Pay before then to keep your school active.`;
+      noticeText = `Your free trial ends on ${longDate(due)}. Pay before then to keep your school active.`;
     }
   }
   notice.textContent = noticeText;
@@ -218,7 +218,7 @@ const renderHistory = () => {
         </tr>`;
     });
 
-  // The free month is the oldest row, so it goes last
+  // The free trialis the oldest row, so it goes last
   const created = createdDate();
   if (created) {
     const key = planKey();
@@ -227,8 +227,8 @@ const renderHistory = () => {
         <td>${shortDate(created)}</td>
         <td>${safe(key ? PLANS[key].name : "-")}</td>
         <td>${money(0)}</td>
-        <td>FREE-MONTH</td>
-        <td><span class="badge trial">Free month</span></td>
+        <td>FREE-TRIAL</td>
+        <td><span class="badge trial">Free trial</span></td>
       </tr>`);
   }
 
@@ -382,14 +382,14 @@ payForm.addEventListener("submit", (e) => {
 // ---------- Only the principal may open this page ----------
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    window.location.href = "index.html";
+    window.location.href = "login.html";
     return;
   }
 
   try {
     const userSnap = await getDoc(doc(db, "users", user.uid));
     if (!userSnap.exists()) {
-      window.location.href = "index.html";
+      window.location.href = "login.html";
       return;
     }
 
@@ -403,7 +403,7 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
     if (role !== "admin") {
-      window.location.href = "index.html";
+      window.location.href = "login.html";
       return;
     }
 
@@ -427,5 +427,5 @@ onAuthStateChanged(auth, async (user) => {
 
 logoutBtn.addEventListener("click", async () => {
   await signOut(auth);
-  window.location.href = "index.html";
+  window.location.href = "login.html";
 });
