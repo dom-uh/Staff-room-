@@ -45,6 +45,9 @@ const safe = (text) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+const photoHtml = (url) =>
+  typeof url === "string" && url.startsWith("data:image/") ? `<img src="${safe(url)}" alt="">` : "";
+
 const showMessage = (text, isError = false) => {
   message.textContent = text;
   message.classList.toggle("error", isError);
@@ -67,7 +70,7 @@ const makeInviteLink = () =>
 
 // The message the teacher receives
 const inviteMessage = () =>
-  `You are invited to join ${school.schoolName} on Staff Room.\n\nSign up here: ${makeInviteLink()}\n\nSchool code: ${schoolCodeEl.textContent}`;
+  `You are invited to join ${school.schoolName} on School Attendance.\n\nSign up here: ${makeInviteLink()}\n\nSchool code: ${schoolCodeEl.textContent}`;
 
 // WhatsApp wants the number with the country code and no + or spaces
 const toWhatsappNumber = (value) => {
@@ -143,7 +146,7 @@ const loadTeachers = async () => {
     const li = document.createElement("li");
     li.className = "pending-row";
     li.innerHTML = `
-      <div class="photo-circle"></div>
+      <div class="photo-circle">${photoHtml(t.photoURL)}</div>
       <div class="teacher-info">
         <div class="teacher-name">${safe(t.name)}</div>
         <div class="teacher-meta">${safe((t.subjects || []).join(", "))}</div>
