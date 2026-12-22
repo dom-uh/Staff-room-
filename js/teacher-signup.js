@@ -49,7 +49,7 @@ const friendlyAuthError = (error) => {
 // The circle where the chosen photo shows: #teacher-photo-preview if your page has it,
 // otherwise the first .photo-circle in the form, otherwise a new circle under the file box.
 const findPreviewCircle = () => {
-  let circle = byId("teacher-photo-preview") || form.querySelector(".photo-circle");
+  let circle = byId("teacher-photo-preview") || document.querySelector(".photo-circle");
   if (!circle && photoInput) {
     circle = document.createElement("div");
     circle.className = "photo-circle large center-circle";
@@ -59,6 +59,18 @@ const findPreviewCircle = () => {
 };
 
 const previewCircle = findPreviewCircle();
+
+const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PHOTO_PIXELS = 40000000;   // refuses huge pictures that could freeze the phone
+
+// Looks at the first bytes of the file, because the file name and type can be faked
+const looksLikeImage = async (file) => {
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  const isWebp = b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+  return isJpeg || isPng || isWebp;
+};
 
 let photoData = "";       // the small picture that gets saved
 let photoWork = null;     // set while the picture is being made smaller
@@ -72,6 +84,10 @@ const shrinkPhoto = (file) =>
       const img = new Image();
       img.onerror = () => reject(new Error("Could not open the picture."));
       img.onload = () => {
+        if (img.width * img.height > MAX_PHOTO_PIXELS) {
+          reject(new Error("Picture is too large."));
+          return;
+        }
         const size = 160;
         const canvas = document.createElement("canvas");
         canvas.width = size;
@@ -108,8 +124,8 @@ if (photoInput) {
     showPreview("");
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      showError(signUpErr, "Please choose a picture file.");
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      showError(signUpErr, "Please choose a JPG, PNG or WebP picture.");
       photoInput.value = "";
       return;
     }
@@ -120,7 +136,11 @@ if (photoInput) {
     }
 
     signUpErr.classList.add("hidden");
-    photoWork = shrinkPhoto(file)
+    photoWork = looksLikeImage(file)
+      .then((ok) => {
+        if (!ok) throw new Error("Not a picture.");
+        return shrinkPhoto(file);
+      })
       .then((data) => {
         photoData = data;
         showPreview(data);

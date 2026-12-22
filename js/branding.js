@@ -25,6 +25,12 @@ const lightness = (hex) => {
 // White button text cannot be read on a very light colour
 export const isTooLight = (hex) => lightness(hex) > 0.6;
 
+// Only small JPEG pictures made by this app are shown. Anything else from the database is ignored.
+export const isSafePhoto = (url) =>
+  typeof url === "string" &&
+  url.length < 60000 &&
+  /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url);
+
 export const applyBranding = (settings, logoBox) => {
   if (!settings) return;
 
@@ -38,7 +44,7 @@ export const applyBranding = (settings, logoBox) => {
   }
 
   const logo = settings.logoData;
-  if (logoBox && typeof logo === "string" && logo.startsWith("data:image/")) {
+  if (logoBox && isSafePhoto(logo)) {
     logoBox.innerHTML = "";
     const img = document.createElement("img");
     img.src = logo;

@@ -3,7 +3,7 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import {
   doc, getDoc, collection, getDocs, query, where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { applyBranding, isClosedDate } from "./branding.js";
+import { applyBranding, isClosedDate, isSafePhoto } from "./branding.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -226,7 +226,7 @@ const render = () => {
     if (t.score >= goodLevel()) { badgeClass = "good"; badgeText = "Good"; fillClass = ""; }
     else if (t.score >= fairLevel()) { badgeClass = "fair"; badgeText = "Fair"; fillClass = "fair"; }
 
-    const photo = t.photoURL ? `<img src="${safe(t.photoURL)}" alt="">` : "";
+    const photo = isSafePhoto(t.photoURL) ? `<img src="${safe(t.photoURL)}" alt="">` : "";
 
     const li = document.createElement("li");
     li.className = "teacher-row";

@@ -3,7 +3,7 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import {
   doc, getDoc, collection, getDocs, updateDoc, deleteDoc, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { applyBranding } from "./branding.js";
+import { applyBranding, isSafePhoto } from "./branding.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -46,7 +46,7 @@ const safe = (text) =>
     .replace(/'/g, "&#39;");
 
 const photoHtml = (url) =>
-  typeof url === "string" && url.startsWith("data:image/") ? `<img src="${safe(url)}" alt="">` : "";
+  isSafePhoto(url) ? `<img src="${safe(url)}" alt="">` : "";
 
 const showMessage = (text, isError = false) => {
   message.textContent = text;
@@ -92,7 +92,7 @@ const inviteUrl = (contact) => {
 
 // Rough check: an email, or a phone number of 10 to 15 digits
 const looksValid = (value) => {
-  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  const isEmail = /^[^\s@?&#=%]+@[^\s@?&#=%]+\.[^\s@?&#=%]+$/.test(value);
   const digits = value.replace(/[\s+()-]/g, "");
   const isPhone = /^\d{10,15}$/.test(digits);
   return isEmail || isPhone;
@@ -220,7 +220,7 @@ document.addEventListener("click", async (e) => {
     if (!contact) return;
     const url = inviteUrl(contact);
     if (contact.includes("@")) window.location.href = url;
-    else window.open(url, "_blank");
+    else window.open(url, "_blank", "noopener,noreferrer");
     return;
   }
 
