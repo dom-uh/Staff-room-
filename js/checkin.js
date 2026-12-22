@@ -3,7 +3,7 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { applyBranding, isClosedDate, isSafePhoto } from "./branding.js";
+import { applyBranding, isClosedDate, isSafePhoto, makePhoto } from "./branding.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -39,6 +39,8 @@ const DEFAULTS = {
   graceMinutes: 10,
   windowOpen: "06:30",
   windowClose: "09:00",
+  clockOutOpen: "14:00",
+  clockOutClose: "20:00",
   allowedDistance: 100
 };
 
@@ -126,6 +128,16 @@ const windowState = () => {
   const now = new Date();
   const open = timeOnDay(setting("windowOpen"));
   const close = timeOnDay(setting("windowClose"));
+  if (now < open) return { state: "early", target: open };
+  if (now >= close) return { state: "closed", target: null };
+  return { state: "open", target: close };
+};
+
+// The time teachers are allowed to clock out (set on the Settings page)
+const clockOutState = () => {
+  const now = new Date();
+  const open = timeOnDay(setting("clockOutOpen"));
+  const close = timeOnDay(setting("clockOutClose"));
   if (now < open) return { state: "early", target: open };
   if (now >= close) return { state: "closed", target: null };
   return { state: "open", target: close };
@@ -371,6 +383,16 @@ const blockReason = () => {
       return { label: "Check-in is closed", message: "Check-in is closed for today." };
     }
   }
+  if (action === "out") {
+    const o = clockOutState();
+    if (o.state === "early") {
+      const text = `Clock-out opens at ${clock(o.target)}.`;
+      return { label: text.replace(".", ""), message: text };
+    }
+    if (o.state === "closed") {
+      return { label: "Clock-out is closed", message: "Clock-out is closed for today. Please tell your principal." };
+    }
+  }
   return null;
 };
 
@@ -465,6 +487,25 @@ const render = () => {
     windowNotice.className = "window-notice closed";
     windowNoticeText.textContent = "School is closed today";
     windowCountdown.textContent = "";
+  } else if (currentAction() === "out" || currentAction() === "done") {
+    const o = clockOutState();
+    if (currentAction() === "done") {
+      windowNotice.className = "window-notice open";
+      windowNoticeText.textContent = "You are checked in and clocked out for today";
+      windowCountdown.textContent = "";
+    } else if (o.state === "open") {
+      windowNotice.className = "window-notice open";
+      windowNoticeText.textContent = `Clock-out is open until ${clock(o.target)}`;
+      windowCountdown.textContent = countdownText(o.target - now);
+    } else if (o.state === "early") {
+      windowNotice.className = "window-notice closed";
+      windowNoticeText.textContent = `Clock-out opens at ${clock(o.target)}`;
+      windowCountdown.textContent = countdownText(o.target - now);
+    } else {
+      windowNotice.className = "window-notice closed";
+      windowNoticeText.textContent = "Clock-out is closed for today";
+      windowCountdown.textContent = "";
+    }
   } else if (w.state === "open") {
     windowNotice.className = "window-notice open";
     windowNoticeText.textContent = `Check-in is open until ${clock(w.target)}`;
@@ -611,7 +652,7 @@ const handleScan = async (text) => {
 
   qrVerified = true;
   stopScan();
-  showScanMessage("QR code accepted.", "success");
+  showScanMessage(currentAction() === "out" ? "QR code accepted. Clocking you out..." : "QR code accepted. Checking you in...", "success");
   await doCheckIn();
 };
 
@@ -684,6 +725,67 @@ startScanBtn.addEventListener("click", startScan);
 stopScanBtn.addEventListener("click", stopScan);
 window.addEventListener("pagehide", stopScan);
 
+// ---------- Teacher changes their own photo ----------
+const setupPhotoChange = () => {
+  if (!teacher || !teacherPhoto || teacherPhoto.dataset.ready) return;
+  teacherPhoto.dataset.ready = "1";
+
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/jpeg,image/png,image/webp";
+  fileInput.className = "hidden";
+  document.body.appendChild(fileInput);
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline btn-small";
+  button.textContent = "Change photo";
+  button.style.marginBottom = "12px";
+  teacherPhoto.insertAdjacentElement("afterend", button);
+
+  const pick = () => fileInput.click();
+  button.addEventListener("click", pick);
+  teacherPhoto.style.cursor = "pointer";
+  teacherPhoto.addEventListener("click", pick);
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+
+    if (!navigator.onLine) {
+      showCheckinMessage("You are offline. Connect to the internet to change your photo.", "error");
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      const data = await makePhoto(file);
+      await withTimeout(
+        updateDoc(doc(db, "schools", schoolId, "teachers", uid), { photoURL: data }),
+        10000
+      );
+      teacher.photoURL = data;
+      writeCache({ schoolId, school, teacher, checkins: myCheckins });
+
+      teacherPhoto.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = data;
+      img.alt = "";
+      teacherPhoto.appendChild(img);
+      showCheckinMessage("Your photo has been changed.", "success");
+    } catch (err) {
+      console.error(err);
+      showCheckinMessage(
+        err.friendly ? err.message : "Could not change your photo. Please try again.",
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+    }
+  });
+};
+
 // ---------- Starting the page ----------
 const applyData = (data) => {
   schoolId = data.schoolId;
@@ -727,6 +829,7 @@ const start = async () => {
   }
 
   applyData(data);
+  setupPhotoChange();
   loaded = true;
   showLastCheckin();
   render();

@@ -58,3 +58,55 @@ export const applyBranding = (settings, logoBox) => {
 export const CLOSED_DAYS = [0, 6];
 
 export const isClosedDate = (date) => CLOSED_DAYS.includes(date.getDay());
+
+// ---------- Pictures (teacher photos) ----------
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_PHOTO_PIXELS = 40000000;
+
+const friendly = (text) => Object.assign(new Error(text), { friendly: true });
+
+// Looks at the first bytes of the file, because a file name and type can be faked
+const looksLikeImage = async (file) => {
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  const isWebp = b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+    b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+  return isJpeg || isPng || isWebp;
+};
+
+const shrinkToSquare = (file, size) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(friendly("Could not read that file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(friendly("Could not open that picture."));
+      img.onload = () => {
+        if (img.width * img.height > MAX_PHOTO_PIXELS) {
+          reject(friendly("That picture is too large."));
+          return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+// Gives back a small, clean JPEG made by the app itself. Errors have a friendly message.
+export const makePhoto = async (file, size = 160) => {
+  if (!PHOTO_TYPES.includes(file.type)) throw friendly("Please choose a JPG, PNG or WebP picture.");
+  if (file.size > MAX_PHOTO_BYTES) throw friendly("That picture is too big. Choose one under 8 MB.");
+  if (!(await looksLikeImage(file))) throw friendly("That file is not a real picture.");
+  return shrinkToSquare(file, size);
+};

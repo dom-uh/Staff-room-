@@ -1,7 +1,7 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  doc, getDoc, collection, getDocs, updateDoc, deleteDoc, addDoc, serverTimestamp
+  doc, getDoc, collection, getDocs, updateDoc, deleteDoc, addDoc, serverTimestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { applyBranding, isSafePhoto } from "./branding.js";
 
@@ -196,6 +196,25 @@ const loadTeachers = async () => {
   });
 };
 
+// Removes the teacher's record and their school link, and leaves a note for the login page
+const removeTeacher = async (teacherId) => {
+  try {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "schools", schoolId, "teachers", teacherId));
+    batch.delete(doc(db, "users", teacherId));
+    batch.set(doc(db, "removedUsers", teacherId), {
+      schoolId: schoolId,
+      schoolName: school.schoolName,
+      removedAt: serverTimestamp()
+    });
+    await batch.commit();
+  } catch (err) {
+    // If the teacher has no school link, at least remove the teacher record
+    console.error(err);
+    await deleteDoc(doc(db, "schools", schoolId, "teachers", teacherId));
+  }
+};
+
 // ---------- Approve, reject, remove, cancel, copy link ----------
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-action]");
@@ -238,11 +257,11 @@ document.addEventListener("click", async (e) => {
       await updateDoc(doc(db, "schools", schoolId, "teachers", id), { status: "active" });
       showMessage("Teacher approved.");
     } else if (action === "reject") {
-      await deleteDoc(doc(db, "schools", schoolId, "teachers", id));
-      showMessage("Teacher rejected.");
+      await removeTeacher(id);
+      showMessage("Teacher rejected. They cannot sign in to your school.");
     } else if (action === "remove") {
-      await deleteDoc(doc(db, "schools", schoolId, "teachers", id));
-      showMessage("Teacher removed.");
+      await removeTeacher(id);
+      showMessage("Teacher removed. They cannot sign in to your school anymore.");
     } else if (action === "cancel-invite") {
       await deleteDoc(doc(db, "schools", schoolId, "invites", id));
       showMessage("Invite cancelled.");

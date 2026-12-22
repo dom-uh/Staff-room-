@@ -31,6 +31,27 @@ const mainColour = byId("main-colour");
 const mainColourValue = byId("main-colour-value");
 const saveBtn = byId("save-settings-btn");
 
+// Clock-out card, added here so settings.html does not need to change
+const clockOutCard = document.createElement("section");
+clockOutCard.className = "card";
+clockOutCard.innerHTML = `
+  <h2 class="card-title">Clock-out window</h2>
+  <p class="card-sub">Teachers can only clock out between these times.</p>
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="clockout-open-time">Clock-out opens at</label>
+      <input type="time" id="clockout-open-time" name="clockout_open_time" value="14:00">
+    </div>
+    <div class="form-group">
+      <label for="clockout-close-time">Clock-out closes at</label>
+      <input type="time" id="clockout-close-time" name="clockout_close_time" value="20:00">
+    </div>
+  </div>`;
+const saveRow = saveBtn.closest(".btn-row") || saveBtn;
+saveRow.parentNode.insertBefore(clockOutCard, saveRow);
+const clockOutOpen = byId("clockout-open-time");
+const clockOutClose = byId("clockout-close-time");
+
 // ---------- Defaults (same as the values in settings.html) ----------
 const DEFAULTS = {
   startTime: "08:00",
@@ -41,6 +62,8 @@ const DEFAULTS = {
   goodLevel: 80,
   fairLevel: 50,
   allowedDistance: 100,
+  clockOutOpen: "14:00",
+  clockOutClose: "20:00",
   mainColour: "#2d6a4f"
 };
 
@@ -76,6 +99,8 @@ const fill = (s) => {
   latitude.value = s.latitude ?? "";
   longitude.value = s.longitude ?? "";
   allowedDistance.value = s.allowedDistance ?? DEFAULTS.allowedDistance;
+  clockOutOpen.value = s.clockOutOpen ?? DEFAULTS.clockOutOpen;
+  clockOutClose.value = s.clockOutClose ?? DEFAULTS.clockOutClose;
   mainColour.value = s.mainColour ?? DEFAULTS.mainColour;
   mainColourValue.textContent = mainColour.value;
   logoData = s.logoData ?? "";
@@ -101,6 +126,8 @@ const collect = () => {
     latitude: lat,
     longitude: lng,
     allowedDistance: num(allowedDistance),
+    clockOutOpen: clockOutOpen.value,
+    clockOutClose: clockOutClose.value,
     mainColour: mainColour.value,
     logoData: logoData
   };
@@ -113,6 +140,9 @@ const collect = () => {
   }
   if (s.windowOpen >= s.windowClose) {
     return { error: "Check-in must close after it opens." };
+  }
+  if (!s.clockOutOpen || !s.clockOutClose || s.clockOutOpen >= s.clockOutClose) {
+    return { error: "Clock-out must close after it opens." };
   }
   if (s.startTime < s.windowOpen || s.startTime >= s.windowClose) {
     return { error: "School start time must be inside the check-in window." };

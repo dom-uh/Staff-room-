@@ -1,5 +1,5 @@
 import { auth, db } from "./firebase.js";
-import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firstInput = document.getElementById("loginidentifier");
@@ -8,6 +8,11 @@ const loginBtn = document.getElementById("login-submit-btn");
 const showPasswordBtn = document.getElementById("toggle-password-btn");
 const error = document.getElementById("loginerror");
 
+const showError = (text) => {
+  error.textContent = text;
+  error.classList.remove("hidden");
+};
+
 loginBtn.addEventListener("click", async (e) => {
   e.preventDefault();
 
@@ -15,8 +20,7 @@ loginBtn.addEventListener("click", async (e) => {
   const password = secondInput.value;
 
   if (email === "" || password === "") {
-    error.textContent = "Enter your email and password.";
-    error.classList.remove("hidden");
+    showError("Enter your email and password.");
     return;
   }
 
@@ -27,12 +31,24 @@ loginBtn.addEventListener("click", async (e) => {
     const credential = await signInWithEmailAndPassword(auth, email, password);
     const uid = credential.user.uid;
 
-    // Read the role saved at registration or sign-up
     const userSnap = await getDoc(doc(db, "users", uid));
 
+    // A real login with no school record: either removed by a principal, or never part of a school
     if (!userSnap.exists()) {
-      error.textContent = "Your account has no school linked to it. Contact your school.";
-      error.classList.remove("hidden");
+      let removed = null;
+      try {
+        const removedSnap = await getDoc(doc(db, "removedUsers", uid));
+        if (removedSnap.exists()) removed = removedSnap.data();
+      } catch (err) {
+        console.error(err);
+      }
+
+      await signOut(auth);
+      showError(
+        removed
+          ? `You have been removed from ${removed.schoolName}. You do not belong to this school space anymore. Please contact your principal.`
+          : "This account does not belong to any school, so it cannot be used here. If you are a teacher, ask your principal for the sign-up link."
+      );
       return;
     }
 
@@ -42,8 +58,11 @@ loginBtn.addEventListener("click", async (e) => {
       window.location.href = "admin.html";
     } else if (role === "teacher") {
       window.location.href = "checkin.html";
-    } else {
+    } else if (role === "admin") {
       window.location.href = "dashboard.html";
+    } else {
+      await signOut(auth);
+      showError("This account cannot be used here.");
     }
   } catch (err) {
     if (
@@ -52,16 +71,15 @@ loginBtn.addEventListener("click", async (e) => {
       err.code === "auth/wrong-password" ||
       err.code === "auth/invalid-email"
     ) {
-      error.textContent = "Wrong email or password.";
+      showError("Wrong email or password.");
     } else if (err.code === "auth/too-many-requests") {
-      error.textContent = "Too many attempts. Try again later.";
+      showError("Too many attempts. Try again later.");
     } else if (err.code === "auth/network-request-failed") {
-      error.textContent = "Network problem. Check your connection.";
+      showError("Network problem. Check your connection.");
     } else {
-      error.textContent = "Something went wrong. Please try again.";
+      showError("Something went wrong. Please try again.");
       console.error(err);
     }
-    error.classList.remove("hidden");
   } finally {
     loginBtn.disabled = false;
   }
