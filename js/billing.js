@@ -345,7 +345,7 @@ const startPayment = async () => {
         name: school.principalName
       },
       customizations: {
-        title: "School Attendance",
+        title: "Staff Room",
         description: `${PLANS[key].name} plan`
       },
       callback: async (response) => {

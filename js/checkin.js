@@ -629,7 +629,7 @@ const handleScan = async (text) => {
   const parts = text.split("|");
 
   if (parts.length !== 3 || parts[0] !== "ATTEND") {
-    showScanMessage("That is not a school attendance QR code. Please try again.", "error");
+    showScanMessage("That is not a Staff Room QR code. Please try again.", "error");
     return;
   }
   if (parts[1] !== schoolId) {
