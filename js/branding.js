@@ -1,24 +1,119 @@
-// Small helpers for the school's logo and main colour.
-// Pages import applyBranding after they have loaded the school.
+// Shared helpers: colour theme, school logo and colour, closed days and photos.
+// Every page imports this file, so the theme button shows up on all of them.
 
+// ---------- Theme: dark, light or papaya (a soft cream that is easy on the eyes) ----------
+export const THEMES = [
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "papaya", label: "Papaya" }
+];
+const THEME_KEY = "attendanceTheme";
+
+const readTheme = () => {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (THEMES.some((t) => t.id === saved)) return saved;
+  } catch (err) {
+    console.error(err);
+  }
+  const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  return prefersLight ? "light" : "dark";
+};
+
+let themeButton = null;
+
+const showTheme = (id) => {
+  document.documentElement.dataset.theme = id;
+  if (themeButton) {
+    const found = THEMES.find((t) => t.id === id);
+    themeButton.textContent = `Theme: ${found ? found.label : id}`;
+  }
+  // Lets other parts of the page (like the Settings card) follow the change
+  document.dispatchEvent(new CustomEvent("themechange", { detail: { id } }));
+};
+
+export const getTheme = () => document.documentElement.dataset.theme;
+
+export const chooseTheme = (id) => {
+  if (!THEMES.some((t) => t.id === id)) return;
+  try {
+    localStorage.setItem(THEME_KEY, id);
+  } catch (err) {
+    console.error(err);
+  }
+  showTheme(id);
+};
+
+const nextTheme = () => {
+  const index = THEMES.findIndex((t) => t.id === document.documentElement.dataset.theme);
+  const next = THEMES[(index + 1) % THEMES.length].id;
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch (err) {
+    console.error(err);
+  }
+  showTheme(next);
+};
+
+const addThemeButton = () => {
+  if (themeButton) return;
+
+  themeButton = document.createElement("button");
+  themeButton.type = "button";
+  themeButton.className = "theme-btn";
+  themeButton.setAttribute("aria-label", "Change the colour theme");
+  themeButton.addEventListener("click", nextTheme);
+
+  // On pages with a top bar the button sits next to Log Out. Elsewhere it floats in the corner.
+  const logout = document.getElementById("logout-btn");
+  if (logout && logout.parentElement && logout.parentElement.classList.contains("topbar-inner")) {
+    const box = document.createElement("div");
+    box.className = "topbar-actions";
+    logout.parentElement.insertBefore(box, logout);
+    box.append(themeButton, logout);
+  } else {
+    themeButton.classList.add("floating");
+    document.body.appendChild(themeButton);
+  }
+  showTheme(document.documentElement.dataset.theme);
+  addNavLinks();
+};
+
+// A Feedback tab for principals, and a Reports link for the super admin
+const addNavLinks = () => {
+  const tabs = document.querySelector(".tabs-inner");
+  if (tabs && !tabs.querySelector('a[href="feedback.html"]')) {
+    const link = document.createElement("a");
+    link.href = "feedback.html";
+    link.className = "tab";
+    link.textContent = "Feedback";
+    tabs.appendChild(link);
+  }
+
+  const actions = document.querySelector(".topbar-actions");
+  if (actions && /\/admin\.html$/.test(window.location.pathname) && !actions.querySelector('a[href="reports.html"]')) {
+    const link = document.createElement("a");
+    link.href = "reports.html";
+    link.className = "btn btn-outline btn-small";
+    link.textContent = "Reports";
+    actions.insertBefore(link, actions.firstChild);
+  }
+};
+
+showTheme(readTheme());
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", addThemeButton);
+} else {
+  addThemeButton();
+}
+
+// ---------- School colour and logo ----------
 const isHex = (value) => /^#[0-9a-fA-F]{6}$/.test(value || "");
 
-const toRgb = (hex) => [
-  parseInt(hex.slice(1, 3), 16),
-  parseInt(hex.slice(3, 5), 16),
-  parseInt(hex.slice(5, 7), 16)
-];
-
-const toHex = (rgb) =>
-  "#" + rgb.map((n) => Math.round(n).toString(16).padStart(2, "0")).join("");
-
-// Moves a colour towards white (target 255) or black (target 0) by amount (0 to 1)
-const mix = (hex, target, amount) =>
-  toHex(toRgb(hex).map((c) => c + (target - c) * amount));
-
-// 0 is dark and 1 is light
 const lightness = (hex) => {
-  const [r, g, b] = toRgb(hex);
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 };
 
@@ -34,13 +129,9 @@ export const isSafePhoto = (url) =>
 export const applyBranding = (settings, logoBox) => {
   if (!settings) return;
 
+  // The school's colour replaces the main accent. The theme works out the soft shades itself.
   if (isHex(settings.mainColour) && !isTooLight(settings.mainColour)) {
-    const root = document.documentElement.style;
-    const colour = settings.mainColour;
-    root.setProperty("--green", colour);
-    root.setProperty("--green-text", mix(colour, 0, 0.3));
-    root.setProperty("--green-soft", mix(colour, 255, 0.9));
-    root.setProperty("--green-line", mix(colour, 255, 0.78));
+    document.documentElement.style.setProperty("--accent", settings.mainColour);
   }
 
   const logo = settings.logoData;
@@ -53,7 +144,8 @@ export const applyBranding = (settings, logoBox) => {
   }
 };
 
-// Days the school is closed. 0 is Sunday, 1 is Monday ... 5 is Friday, 6 is Saturday.
+// ---------- Closed days ----------
+// 0 is Sunday, 1 is Monday ... 5 is Friday, 6 is Saturday.
 // Change this list to change the closed days (for example [0, 5] for Friday and Sunday).
 export const CLOSED_DAYS = [0, 6];
 

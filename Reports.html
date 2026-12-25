@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports - School Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/reports.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-circle"></div>
+        <span class="brand-name">School Attendance (Super Admin)</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h1 class="page-title">Reports from principals</h1>
+    <p class="page-sub"><a href="admin.html">&larr; Back to all schools</a></p>
+
+    <div id="reports-message" class="message error hidden"></div>
+
+    <section class="stats">
+      <div class="stat"><span id="count-open" class="stat-number">0</span><span class="stat-label">Open</span></div>
+      <div class="stat"><span id="count-resolved" class="stat-number">0</span><span class="stat-label">Resolved</span></div>
+    </section>
+
+    <section class="toolbar" style="grid-template-columns: 1fr;">
+      <select id="status-filter" aria-label="Filter reports">
+        <option value="open">Open reports</option>
+        <option value="resolved">Resolved</option>
+        <option value="all">All reports</option>
+      </select>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>School</th>
+            <th>Principal</th>
+            <th>About</th>
+            <th>Message</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="reports-body"></tbody>
+      </table>
+    </div>
+    <p id="reports-empty" class="muted center hidden" style="margin-top: 12px;">No reports here.</p>
+
+  </main>
+
+</body>
+</html>

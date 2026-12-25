@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback - Staff Room</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/feedback.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div id="school-logo" class="logo-circle"></div>
+        <span id="school-name" class="brand-name">School</span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-small">Log Out</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <a href="dashboard.html" class="tab">Dashboard</a>
+      <a href="teachers.html" class="tab">Teachers</a>
+      <a href="qr.html" class="tab">QR Code</a>
+      <a href="setting.html" class="tab">Settings</a>
+      <a href="billing.html" class="tab">Billing</a>
+      <a href="feedback.html" class="tab active">Feedback</a>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width: 760px;">
+
+    <h1 class="page-title">Feedback</h1>
+    <p class="page-sub">Found a problem or have an idea? Tell us and we will look at it.</p>
+
+    <div id="feedback-message-box" class="message success hidden"></div>
+
+    <form id="feedback-form" class="card" novalidate>
+      <div class="form-group">
+        <label for="feedback-category">What is it about?</label>
+        <select id="feedback-category">
+          <option value="bug">Something is not working</option>
+          <option value="payment">Billing or payment</option>
+          <option value="question">I have a question</option>
+          <option value="idea">An idea</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="feedback-message">Tell us what happened</label>
+        <textarea id="feedback-message" maxlength="2000" placeholder="Write what you saw, and what you expected to happen."></textarea>
+        <p class="hint"><span id="feedback-count">0</span> / 2000</p>
+      </div>
+
+      <button type="submit" id="feedback-send-btn" class="btn">Send report</button>
+    </form>
+
+    <section class="card" style="margin-top: 16px;">
+      <h2 class="card-title">Your reports</h2>
+      <ul id="feedback-list" class="pending-list"></ul>
+      <p id="feedback-empty" class="muted center hidden">You have not sent any reports yet.</p>
+    </section>
+
+  </main>
+
+</body>
+</html>

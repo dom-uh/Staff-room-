@@ -1,7 +1,7 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { applyBranding, isTooLight } from "./branding.js";
+import { applyBranding, isTooLight, THEMES, getTheme, chooseTheme } from "./branding.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -49,6 +49,37 @@ clockOutCard.innerHTML = `
   </div>`;
 const saveRow = saveBtn.closest(".btn-row") || saveBtn;
 saveRow.parentNode.insertBefore(clockOutCard, saveRow);
+// Appearance card: Dark, Light or Papaya. Added here so settings.html does not need to change.
+const themeCard = document.createElement("section");
+themeCard.className = "card";
+themeCard.innerHTML = `
+  <h2 class="card-title">Appearance</h2>
+  <p class="card-sub">Choose the screen colours. Papaya is a soft cream that is easy on the eyes. This is saved on this device.</p>
+  <div class="btn-row" id="theme-choices"></div>`;
+saveRow.parentNode.insertBefore(themeCard, saveRow);
+
+const themeChoices = themeCard.querySelector("#theme-choices");
+THEMES.forEach((t) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline btn-small";
+  button.textContent = t.label;
+  button.dataset.theme = t.id;
+  button.addEventListener("click", () => chooseTheme(t.id));
+  themeChoices.appendChild(button);
+});
+
+// The chosen theme is filled in, the others are outlined
+const markTheme = () => {
+  themeChoices.querySelectorAll("button").forEach((button) => {
+    const active = button.dataset.theme === getTheme();
+    button.classList.toggle("btn-outline", !active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+};
+document.addEventListener("themechange", markTheme);
+markTheme();
+
 const clockOutOpen = byId("clockout-open-time");
 const clockOutClose = byId("clockout-close-time");
 

@@ -1,6 +1,7 @@
 import { auth, db } from "./firebase.js";
 import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import "./branding.js";
 
 const firstInput = document.getElementById("loginidentifier");
 const secondInput = document.getElementById("loginpassword");
