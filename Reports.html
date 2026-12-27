@@ -27,15 +27,19 @@
     <div id="reports-message" class="message error hidden"></div>
 
     <section class="stats">
-      <div class="stat"><span id="count-open" class="stat-number">0</span><span class="stat-label">Open</span></div>
-      <div class="stat"><span id="count-resolved" class="stat-number">0</span><span class="stat-label">Resolved</span></div>
+      <div class="stat"><span id="count-new" class="stat-number">0</span><span class="stat-label">Not yet done</span></div>
+      <div class="stat"><span id="count-accepted" class="stat-number">0</span><span class="stat-label">Accepted</span></div>
+      <div class="stat"><span id="count-done" class="stat-number">0</span><span class="stat-label">Done</span></div>
+      <div class="stat"><span id="count-rejected" class="stat-number">0</span><span class="stat-label">Rejected</span></div>
     </section>
 
     <section class="toolbar" style="grid-template-columns: 1fr;">
       <select id="status-filter" aria-label="Filter reports">
-        <option value="open">Open reports</option>
-        <option value="resolved">Resolved</option>
         <option value="all">All reports</option>
+        <option value="new">Not yet done</option>
+        <option value="accepted">Accepted</option>
+        <option value="done">Done</option>
+        <option value="rejected">Rejected</option>
       </select>
     </section>
 

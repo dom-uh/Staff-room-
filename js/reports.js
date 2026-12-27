@@ -7,8 +7,12 @@ const byId = (id) => document.getElementById(id);
 
 const logoutBtn = byId("logout-btn");
 const message = byId("reports-message");
-const countOpen = byId("count-open");
-const countResolved = byId("count-resolved");
+const counts = {
+  new: byId("count-new"),
+  accepted: byId("count-accepted"),
+  done: byId("count-done"),
+  rejected: byId("count-rejected")
+};
 const filter = byId("status-filter");
 const body = byId("reports-body");
 const emptyText = byId("reports-empty");
@@ -24,20 +28,36 @@ const safe = (text) =>
 
 const time = (r) => (r.createdAt && r.createdAt.toDate ? r.createdAt.toDate().getTime() : 0);
 
-const render = () => {
-  const open = reports.filter((r) => r.status !== "resolved");
-  countOpen.textContent = open.length;
-  countResolved.textContent = reports.length - open.length;
+const STATUS = {
+  new: { label: "Not yet done", badge: "invited" },
+  accepted: { label: "Accepted", badge: "trial" },
+  done: { label: "Done", badge: "active" },
+  rejected: { label: "Rejected", badge: "overdue" }
+};
 
-  const shown = reports.filter((r) =>
-    filter.value === "all" ? true : filter.value === "resolved" ? r.status === "resolved" : r.status !== "resolved"
-  );
+const ACTIONS = [
+  { next: "accepted", label: "Accept" },
+  { next: "rejected", label: "Reject" },
+  { next: "done", label: "Done" },
+  { next: "new", label: "Not yet done" }
+];
+
+const render = () => {
+  Object.keys(counts).forEach((k) => {
+    counts[k].textContent = reports.filter((r) => (r.status || "new") === k).length;
+  });
+
+  const shown = reports.filter((r) => filter.value === "all" || (r.status || "new") === filter.value);
 
   body.innerHTML = shown.map((r) => {
-    const resolved = r.status === "resolved";
+    const current = STATUS[r.status] ? r.status : "new";
+    const info = STATUS[current];
     const when = r.createdAt && r.createdAt.toDate
       ? r.createdAt.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
       : "-";
+    const buttons = ACTIONS.filter((a) => a.next !== current).map((a) =>
+      `<button type="button" class="btn ${a.next === "rejected" ? "btn-danger" : "btn-outline"} btn-small" data-id="${safe(r.id)}" data-next="${a.next}">${a.label}</button>`
+    ).join("");
     return `
       <tr>
         <td>${when}</td>
@@ -45,8 +65,8 @@ const render = () => {
         <td>${safe(r.principalName)}</td>
         <td>${safe(LABELS[r.category] || "Other")}</td>
         <td style="white-space: pre-wrap; min-width: 260px;">${safe(r.message)}</td>
-        <td><span class="badge ${resolved ? "active" : "invited"}">${resolved ? "Resolved" : "Open"}</span></td>
-        <td><button type="button" class="btn btn-outline btn-small" data-id="${safe(r.id)}" data-next="${resolved ? "new" : "resolved"}">${resolved ? "Reopen" : "Mark resolved"}</button></td>
+        <td><span class="badge ${info.badge}">${info.label}</span></td>
+        <td><div class="table-actions">${buttons}</div></td>
       </tr>`;
   }).join("");
   emptyText.classList.toggle("hidden", shown.length > 0);
@@ -67,7 +87,7 @@ const load = async () => {
 
 body.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-id]");
-  if (!btn) return;
+  if (!btn || !STATUS[btn.dataset.next]) return;
   btn.disabled = true;
   try {
     await updateDoc(doc(db, "feedback", btn.dataset.id), { status: btn.dataset.next });

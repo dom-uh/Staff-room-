@@ -1,29 +1,33 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  doc, getDoc, collection, getDocs, updateDoc
+  doc, getDoc, collection, getDocs, updateDoc, query, where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import "./branding.js";
+
+const byId = (id) => document.getElementById(id);
 
 // ---------- Page elements ----------
-const logoutBtn = document.getElementById("logout-btn");
-const message = document.getElementById("admin-message");
-const countSchools = document.getElementById("count-schools");
-const countActive = document.getElementById("count-active");
-const countOverdue = document.getElementById("count-overdue");
-const countSuspended = document.getElementById("count-suspended");
-const searchInput = document.getElementById("school-search");
-const statusFilter = document.getElementById("status-filter");
-const planFilter = document.getElementById("plan-filter");
-const tableBody = document.getElementById("schools-table-body");
-const emptyText = document.getElementById("schools-empty");
-const confirmBox = document.getElementById("suspend-confirm-box");
-const confirmName = document.getElementById("suspend-school-name");
-const confirmBtn = document.getElementById("confirm-suspend-btn");
-const cancelBtn = document.getElementById("cancel-suspend-btn");
+const logoutBtn = byId("logout-btn");
+const message = byId("admin-message");
+const countSchools = byId("count-schools");
+const countActive = byId("count-active");
+const countOverdue = byId("count-overdue");
+const countSuspended = byId("count-suspended");
+const searchInput = byId("school-search");
+const statusFilter = byId("status-filter");
+const planFilter = byId("plan-filter");
+const tableBody = byId("schools-table-body");
+const emptyText = byId("schools-empty");
+const confirmBox = byId("suspend-confirm-box");
+const confirmName = byId("suspend-school-name");
+const confirmBtn = byId("confirm-suspend-btn");
+const cancelBtn = byId("cancel-suspend-btn");
 
 // ---------- Data ----------
 let schools = [];
 let schoolToSuspend = null;
+let messageTimer = null;
 
 // ---------- Helpers ----------
 const safe = (text) =>
@@ -39,7 +43,8 @@ const showMessage = (text, isError = false) => {
   message.classList.toggle("error", isError);
   message.classList.toggle("success", !isError);
   message.classList.remove("hidden");
-  setTimeout(() => message.classList.add("hidden"), 4000);
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => message.classList.add("hidden"), 4000);
 };
 
 const cap = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : "");
@@ -47,13 +52,14 @@ const cap = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : "")
 // A school with no status yet counts as active
 const statusOf = (school) => school.status || "active";
 
+const STATUSES = ["active", "trial", "overdue", "suspended"];
+
 // ---------- Drawing the page ----------
 const render = () => {
   const term = searchInput.value.trim().toLowerCase();
   const status = statusFilter.value;
   const plan = planFilter.value;
 
-  // Counts use all schools, not just the filtered ones
   countSchools.textContent = schools.length;
   countActive.textContent = schools.filter((s) => statusOf(s) === "active").length;
   countOverdue.textContent = schools.filter((s) => statusOf(s) === "overdue").length;
@@ -75,7 +81,7 @@ const render = () => {
   shown.forEach((s) => {
     const st = statusOf(s);
     const isSuspended = st === "suspended";
-    const payment = st === "trial" ? "Free month" : st === "overdue" ? "Overdue" : "Paid";
+    const payment = st === "trial" ? "Free trial" : st === "overdue" ? "Overdue" : "Paid";
     const payClass = st === "trial" ? "trial" : st === "overdue" ? "overdue" : "active";
 
     const tr = document.createElement("tr");
@@ -86,15 +92,45 @@ const render = () => {
       <td>${safe(cap(s.plan))}</td>
       <td>${s.teacherCount ?? 0}</td>
       <td><span class="badge ${payClass}">${payment}</span></td>
-      <td><span class="badge ${st}">${safe(st === "trial" ? "Free month" : cap(st))}</span></td>
+      <td><span class="badge ${safe(st)}">${safe(st === "trial" ? "Free trial" : cap(st))}</span></td>
       <td>
         <div class="table-actions">
-          <button type="button" class="btn btn-outline btn-small" data-action="activate" data-id="${s.id}" ${isSuspended ? "" : "disabled"}>Activate</button>
-          <button type="button" class="btn btn-danger btn-small" data-action="suspend" data-id="${s.id}" ${isSuspended ? "disabled" : ""}>Suspend</button>
+          <button type="button" class="btn btn-outline btn-small" data-action="activate" data-id="${safe(s.id)}" ${isSuspended ? "" : "disabled"}>Activate</button>
+          <button type="button" class="btn btn-danger btn-small" data-action="suspend" data-id="${safe(s.id)}" ${isSuspended ? "disabled" : ""}>Suspend</button>
         </div>
       </td>`;
     tableBody.appendChild(tr);
   });
+};
+
+// ---------- Reports from principals: a link with a number, and a notice ----------
+const showReportsLink = async () => {
+  let link = document.querySelector('a[href="reports.html"]');
+  const actions = document.querySelector(".topbar-actions");
+  if (!link && actions) {
+    link = document.createElement("a");
+    link.href = "reports.html";
+    link.className = "btn btn-outline btn-small";
+    actions.insertBefore(link, actions.firstChild);
+  }
+  if (link) link.textContent = "Reports";
+
+  try {
+    const snap = await getDocs(query(collection(db, "feedback"), where("status", "==", "new")));
+    const count = snap.size;
+    if (link) link.textContent = count > 0 ? `Reports (${count})` : "Reports";
+
+    if (count > 0 && !byId("new-reports-notice")) {
+      const notice = document.createElement("div");
+      notice.id = "new-reports-notice";
+      notice.className = "message info";
+      notice.innerHTML = `You have ${count} new report${count === 1 ? "" : "s"} from principals. <a href="reports.html">Open reports</a>`;
+      const stats = document.querySelector(".stats");
+      if (stats) stats.parentNode.insertBefore(notice, stats);
+    }
+  } catch (err) {
+    console.error(err);
+  }
 };
 
 // ---------- Loading from Firestore ----------
@@ -104,7 +140,6 @@ const loadSchools = async () => {
     schools = [];
     snap.forEach((d) => schools.push({ id: d.id, ...d.data() }));
 
-    // Count each school's teachers
     await Promise.all(
       schools.map(async (s) => {
         const teacherSnap = await getDocs(collection(db, "schools", s.id, "teachers"));
@@ -121,6 +156,7 @@ const loadSchools = async () => {
 
 // ---------- Activate and suspend ----------
 const setStatus = async (id, status) => {
+  if (!STATUSES.includes(status)) return;
   try {
     await updateDoc(doc(db, "schools", id), { status: status });
     const school = schools.find((s) => s.id === id);
@@ -133,7 +169,6 @@ const setStatus = async (id, status) => {
   }
 };
 
-// One listener handles every Activate and Suspend button
 tableBody.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn || btn.disabled) return;
@@ -144,6 +179,7 @@ tableBody.addEventListener("click", (e) => {
     setStatus(id, "active");
   } else if (btn.dataset.action === "suspend") {
     const school = schools.find((s) => s.id === id);
+    if (!school) return;
     schoolToSuspend = id;
     confirmName.textContent = school.schoolName;
     confirmBox.classList.remove("hidden");
@@ -164,7 +200,6 @@ cancelBtn.addEventListener("click", () => {
   confirmBox.classList.add("hidden");
 });
 
-// ---------- Search and filters ----------
 searchInput.addEventListener("input", render);
 statusFilter.addEventListener("change", render);
 planFilter.addEventListener("change", render);
@@ -185,6 +220,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     loadSchools();
+    showReportsLink();
   } catch (err) {
     console.error(err);
     window.location.href = "index.html";

@@ -19,6 +19,22 @@ const sendBtn = byId("feedback-send-btn");
 const list = byId("feedback-list");
 const emptyText = byId("feedback-empty");
 
+const STATUS = {
+  new: { label: "Sent, not yet done", badge: "invited" },
+  accepted: { label: "Accepted", badge: "trial" },
+  done: { label: "Done", badge: "active" },
+  rejected: { label: "Rejected", badge: "overdue" }
+};
+
+const seenKey = () => `feedbackSeen_${uid}`;
+const readSeen = () => {
+  try {
+    return JSON.parse(localStorage.getItem(seenKey()) || "{}");
+  } catch {
+    return {};
+  }
+};
+
 const LABELS = { bug: "Not working", payment: "Billing", question: "Question", idea: "Idea", other: "Other" };
 
 let uid = null;
@@ -43,23 +59,37 @@ const showBox = (text, isError = false) => {
 const loadReports = async () => {
   try {
     const snap = await getDocs(query(collection(db, "feedback"), where("authorUid", "==", uid)));
-    const items = snap.docs.map((d) => d.data());
+    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const time = (r) => (r.createdAt && r.createdAt.toDate ? r.createdAt.toDate().getTime() : Date.now());
     items.sort((a, b) => time(b) - time(a));
 
     list.innerHTML = items.map((r) => {
       const when = new Date(time(r)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-      const resolved = r.status === "resolved";
+      const info = STATUS[r.status] || STATUS.new;
       return `
         <li class="pending-row">
           <div class="teacher-info">
             <div class="teacher-name">${safe(LABELS[r.category] || "Other")} <span class="teacher-meta">${when}</span></div>
             <div class="teacher-meta" style="white-space: pre-wrap;">${safe(r.message)}</div>
           </div>
-          <span class="badge ${resolved ? "active" : "invited"}">${resolved ? "Resolved" : "Sent"}</span>
+          <span class="badge ${info.badge}">${info.label}</span>
         </li>`;
     }).join("");
     emptyText.classList.toggle("hidden", items.length > 0);
+
+    // Tell the principal when the super admin has changed a report
+    const seen = readSeen();
+    const changed = items.filter((r) => seen[r.id] !== undefined && seen[r.id] !== (r.status || "new"));
+    if (changed.length > 0) {
+      showBox(`${changed.length} of your reports ${changed.length === 1 ? "has" : "have"} a new update. See the status below.`);
+    }
+    const now = {};
+    items.forEach((r) => { now[r.id] = r.status || "new"; });
+    try {
+      localStorage.setItem(seenKey(), JSON.stringify(now));
+    } catch (err) {
+      console.error(err);
+    }
   } catch (err) {
     console.error(err);
   }
@@ -78,6 +108,13 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  // A short wait between reports stops accidental double sends
+  const last = Number(localStorage.getItem(`feedbackLast_${uid}`) || 0);
+  if (Date.now() - last < 15000) {
+    showBox("Please wait a few seconds before sending another report.", true);
+    return;
+  }
+
   sendBtn.disabled = true;
   try {
     await addDoc(collection(db, "feedback"), {
@@ -90,6 +127,7 @@ form.addEventListener("submit", async (e) => {
       status: "new",
       createdAt: serverTimestamp()
     });
+    localStorage.setItem(`feedbackLast_${uid}`, String(Date.now()));
     messageInput.value = "";
     counter.textContent = "0";
     showBox("Your report was sent. Thank you.");
