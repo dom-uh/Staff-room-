@@ -91,9 +91,9 @@ const addNavLinks = () => {
   }
 
   const actions = document.querySelector(".topbar-actions");
-  if (actions && /\/admin\.html$/.test(window.location.pathname) && !actions.querySelector('a[href="reports.html"]')) {
+  if (actions && /\/admin\.html$/.test(window.location.pathname) && !actions.querySelector('a[href="Reports.html"]')) {
     const link = document.createElement("a");
-    link.href = "reports.html";
+    link.href = "Reports.html";
     link.className = "btn btn-outline btn-small";
     link.textContent = "Reports";
     actions.insertBefore(link, actions.firstChild);

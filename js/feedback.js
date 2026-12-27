@@ -153,7 +153,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     const { role, schoolId: sid } = userSnap.data();
     if (role === "teacher") { window.location.href = "checkin.html"; return; }
-    if (role === "superadmin") { window.location.href = "reports.html"; return; }
+    if (role === "superadmin") { window.location.href = "Reports.html"; return; }
     if (role !== "admin") { window.location.href = "index.html"; return; }
 
     uid = user.uid;

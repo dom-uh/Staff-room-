@@ -105,11 +105,11 @@ const render = () => {
 
 // ---------- Reports from principals: a link with a number, and a notice ----------
 const showReportsLink = async () => {
-  let link = document.querySelector('a[href="reports.html"]');
+  let link = document.querySelector('a[href="Reports.html"]');
   const actions = document.querySelector(".topbar-actions");
   if (!link && actions) {
     link = document.createElement("a");
-    link.href = "reports.html";
+    link.href = "Reports.html";
     link.className = "btn btn-outline btn-small";
     actions.insertBefore(link, actions.firstChild);
   }
@@ -124,7 +124,7 @@ const showReportsLink = async () => {
       const notice = document.createElement("div");
       notice.id = "new-reports-notice";
       notice.className = "message info";
-      notice.innerHTML = `You have ${count} new report${count === 1 ? "" : "s"} from principals. <a href="reports.html">Open reports</a>`;
+      notice.innerHTML = `You have ${count} new report${count === 1 ? "" : "s"} from principals. <a href="Reports.html">Open reports</a>`;
       const stats = document.querySelector(".stats");
       if (stats) stats.parentNode.insertBefore(notice, stats);
     }
